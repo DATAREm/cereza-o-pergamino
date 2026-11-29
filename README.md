@@ -1,6 +1,6 @@
 # Cereza o pergamino: árbol de decisión de una carga
 
-¿Cuándo le conviene a un caficultor vender cereza a una central de beneficio en vez de beneficiar en la finca y vender pergamino?
+¿A qué precio de la cereza le da igual a un caficultor vender a una central de beneficio o beneficiar en su finca?
 
 **Ver la página:** https://datarem.github.io/cereza-o-pergamino/
 

@@ -53,6 +53,18 @@
 .pie.dim path.sl:not(.on){opacity:.2}
 .pie.dim li:not(.on){opacity:.4}
 .foot{font-size:13px;color:var(--mute);margin:0}
+.exec{margin-top:24px;border-top:3px solid var(--ink);padding-top:14px;max-width:1100px}
+.exec .eh{font-size:20px;margin-bottom:6px}
+.exec dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px 28px;margin:0}
+.exec dt{font:700 15px var(--f-d);color:var(--cen)}
+.exec dd{margin:2px 0 0;font-size:16.5px;line-height:1.45}
+details.sub>summary{font:700 16px var(--f-d);padding:10px 0;border-top:1px solid var(--rule);list-style-position:outside}
+details.tech{border-top:2px solid var(--ink)}
+details.tech>summary{cursor:pointer;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px),4vw);padding-right:max(16px,env(safe-area-inset-right,0px),4vw)}
+details.tech>summary span{font:800 clamp(20px,2.4vw,26px) var(--f-d)}
+details.tech>summary small{display:block;padding-left:1.2em}
+details.tech>summary small{font-size:14.5px;color:var(--mute)}
+details.tech[open]>summary{background:var(--soft)}
 .dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:14px}
 .dlc{display:flex;flex-direction:column;gap:4px;border:2px solid var(--ink);border-radius:6px;padding:12px 14px;color:var(--ink);text-decoration:none;min-height:44px}
 .dlc b{font:700 17px var(--f-d)}
@@ -169,8 +181,18 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
 <header class="band">
 <div class="wrap">
   <span class="draft">Trabajo en proceso · noviembre de 2026</span>
-  <h1>¿Cuándo le conviene a un caficultor vender cereza a la central en vez de beneficiar y vender pergamino?</h1>
-  <p class="lead">Un árbol de decisión para una carga de 125 kg de pergamino seco, es decir 611 kg de cereza, resuelto hacia atrás: en cada nodo de azar se toma el valor esperado y en cada decisión se queda la mejor rama. Con los valores de ejemplo el árbol da una respuesta que vale solo para esos valores. Lo que sirve para cualquier finca son los umbrales: el precio, la distancia, el costo y la tasa a partir de los cuales cambia la decisión. El árbol toma como dada la infraestructura de cada actor: no incluye las inversiones en maquinaria ni en tiempo (ver límites del sistema).</p>
+  <h1>¿A qué precio de la cereza le da igual a un caficultor vender a la central o beneficiar en su finca?</h1>
+  <div class="exec">
+    <h2 class="eh">Resumen ejecutivo</h2>
+    <dl>
+      <div><dt>Qué es</dt><dd>Un árbol de decisión para una carga (125 kg de pergamino seco, 611 kg de cereza): vender cereza a una central de beneficio o beneficiar en la finca y vender pergamino.</dd></div>
+      <div><dt>Qué muestra</dt><dd>Lo que la central puede descontar por la cereza no puede pasar de lo que le ahorra al productor: el costo de beneficiar, el riesgo de secado y la liquidez, menos el transporte. Si esos ahorros son pequeños frente al valor de la carga, el precio de empate queda cerca del valor del pergamino.</dd></div>
+      <div><dt>La regla de precio pesa</dt><dd>Con precio uniforme, quien tiene mejor factor de rendimiento le transfiere valor a los demás. Con pago por muestra (CERPER-2), no.</dd></div>
+      <div><dt>Lo que no sabemos</dt><dd>9 de los 25 valores no tienen dato público, entre ellos el precio de la cereza, la regla de precio y la reliquidación. Por eso la página da umbrales, no veredictos.</dd></div>
+      <div><dt>Fuera del modelo</dt><dd>Inversiones en maquinaria y en tiempo, externalidades como las aguas mieles, y la aversión al riesgo.</dd></div>
+      <div><dt>Úsalo</dt><dd>Mueve los supuestos abajo, o <a href="#aporta">descarga el modelo</a> en Excel o Python y aporta un dato con su fuente.</dd></div>
+    </dl>
+  </div>
   <div class="inv" id="inv"></div>
 </div>
 </header>
@@ -206,9 +228,9 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
     <div class="legend">
       <span>■ decisión del caficultor</span><span>● azar</span><span>◆ condición fijada por la central y la geografía</span><span>◀ resultado, en pesos de hoy por carga</span><span>VE = valor esperado</span>
     </div>
-    <div class="steps" id="steps"></div>
-    <details>
-      <summary>Ver los ocho resultados como tabla</summary>
+    <details class="sub">
+      <summary>Cómo se resolvió el árbol y sus ocho resultados</summary>
+      <div class="steps" id="steps"></div>
       <div class="scroll"><table id="leaves"></table></div>
     </details>
 
@@ -216,10 +238,13 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
     <p style="max-width:72ch;font-size:16px">Cada tarjeta despeja una variable de la igualdad VE<sub>central</sub> = VE<sub>finca</sub>, dejando las demás como están. El primer umbral responde la pregunta que falta en las cifras públicas: cuánto tendría que pagar la central para que vender cereza no sea perder. Leído desde la central, π_c* es el precio mínimo al que esta finca no pierde vendiéndole cereza; para fijar un precio haría falta conocer cómo se reparte π_c* entre sus proveedores.</p>
     <div class="thr" id="thr"></div>
 
-    <h2 style="margin-top:38px">Qué variables deciden</h2>
+    <details class="sub" style="margin-top:30px">
+      <summary>Qué variables deciden: sensibilidad de cada supuesto</summary>
+    
     <p style="max-width:72ch;font-size:16px">Cada barra muestra cuánto cambia la diferencia entre las dos ramas cuando una variable recorre su rango y las demás se quedan quietas. Las que cruzan la línea de cero pueden cambiar la decisión por sí solas. Los rangos también son de ejemplo.</p>
     <div class="axis"><span></span><div><span>← conviene beneficiar</span><span>conviene la central →</span></div><span></span></div>
     <div class="tor" id="tor"></div>
+    </details>
   </div>
 
   <aside class="ctl" aria-label="Supuestos">
@@ -229,6 +254,8 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
 </div>
 </section>
 
+<details class="tech" id="detalle">
+<summary><span>Detalle técnico</span><small>Fórmulas, lo que el árbol dice con cualquier valor, límites del sistema y externalidades</small></summary>
 <section class="band" style="background:var(--soft);border-block:1px solid var(--rule)">
 <div class="wrap cols">
   <div>
@@ -349,6 +376,8 @@ Valor social de cada rama
   <div class="q" style="max-width:72ch"><b>Preguntas abiertas:</b> en Colombia existen el permiso de vertimientos y la tasa retributiva. ¿Se aplican en la práctica a las fincas cafeteras pequeñas? ¿Qué fracción de lo que recibe trata la central, y quién paga ese tratamiento dentro de π_c?</div>
 </div>
 </section>
+
+</details>
 
 <section class="band" id="tortas" style="border-top:1px solid var(--rule)">
 <div class="wrap">
