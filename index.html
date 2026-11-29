@@ -711,13 +711,15 @@ let model='central', proc='trad';
 const WATER={trad:1.949*C/1000*1000-(BABA-LAV),eco:CARGA*1}; // kg ≈ L por carga
 const draw=()=>{
   const sv=document.getElementById('vsk');
-  const W=660,x0=16,xR=W-16,S=0.14,F=15;
+  const W=680,x0=46,xR=W-16,S=0.14,F=15;
   const NODES=[['Café cereza',C,'--s-cereza','Fruto recolectado, sin seleccionar'],['Café en baba',BABA,'--s-baba','Relación cereza:baba 1,80'],['Café lavado',LAV,'--s-lavado','Relación cereza:lavado 2,46'],['Pergamino seco (CPS)',CARGA,'--s-pergamino','Relación cereza:pergamino 4,89 · una carga'],['Café almendra',ALM,'--s-almendra','Relación cereza:almendra 6,23'],['Café excelso',EXC,'--s-excelso','Rendimiento en trilla 95,99'],['Café tostado',TOS,'--s-tostado','15 % de pérdida en el tueste']];
   const loc=model==='central'?['central','central','central','trillador','trillador','tostador']:['finca','finca','finca','trillador','trillador','tostador'];
+  const ACT={finca:'Finca',central:'Central de beneficio',trillador:'Comercializador y trillador',tostador:'Tostador'};
+  const bounds=[];let prevA='finca';
   const t=proc==='trad';
   const PEELS=[['Pulpa fresca','Despulpado','--pulpa','compost o biogás'],[t?'Mucílago y flotes':'Mucílago',t?'Fermentación y lavado':'Desmucilaginado (Becolsub)','--muc',t?'sale con las aguas mieles':'se mezcla con la pulpa'],['Agua del grano','Escurrido y secado','--agua','vapor'],['Cisco','Trilla','--cisco','se vende'],['Pasilla','Clasificación','--pas','se vende'],['Gases de tueste','Tueste','--gas','atmósfera']];
   const Wt=WATER[proc];
-  let out='',defs='',fl=[],y=8,cum=0,yFront=null;
+  let out='',defs='',fl=[],y=8,cum=0;
   const g0=v=>f0(v), pc=v=>f1(v/C*100)+' %';
   NODES.forEach(([n,v,c,f],i)=>{
     const w=v*S,last=i===NODES.length-1;
@@ -725,7 +727,7 @@ const draw=()=>{
     out+=`<text x="${x0}" y="${y+31}" style="font:400 12.5px var(--f-t);fill:var(--mute)">${f}</text>`;
     out+=`<rect x="${x0}" y="${y+38}" width="${w.toFixed(1)}" height="5" rx="1" fill="var(${c})"/>`;
     const segStart=y+43;
-    if((model==='central'&&i===0)||(model==='finca'&&i===3)) yFront=segStart+1;
+    if(!last&&loc[i]!==prevA){bounds.push({y:segStart+1,a:loc[i],cum,front:prevA==='finca'});prevA=loc[i]}
     let tt,xc,col;
     if(last){tt=w;xc=x0+tt/2;col=c}else{tt=Math.max(PEELS[i][0]&&(v-NODES[i+1][1])*S,1.6);xc=x0+NODES[i+1][1]*S+tt/2;col=PEELS[i][2]}
     const r=tt/2+12,yc=segStart+tt/2+(last?16:44),lx=xR-cum-tt/2,r2=tt/2+10;
@@ -752,10 +754,14 @@ const draw=()=>{
   });
   const yB=y+6;
   const paths=fl.map(f=>`<path d="M${f.xc.toFixed(1)} ${f.s.toFixed(1)} L${f.xc.toFixed(1)} ${(f.yc-f.r).toFixed(1)} Q${f.xc.toFixed(1)} ${f.yc.toFixed(1)} ${(f.xc+f.r).toFixed(1)} ${f.yc.toFixed(1)} L${(f.lx-f.r2).toFixed(1)} ${f.yc.toFixed(1)} Q${f.lx.toFixed(1)} ${f.yc.toFixed(1)} ${f.lx.toFixed(1)} ${(f.yc+f.r2).toFixed(1)} L${f.lx.toFixed(1)} ${yB.toFixed(1)}" fill="none" stroke-width="${Math.max(f.t-1.5,1.2).toFixed(1)}" stroke="var(${f.c})" opacity=".85"><title>${f.lab}</title></path>`).join('');
-  if(yFront!==null){
-    out+=`<line x1="${x0}" y1="${yFront}" x2="${(xR-cum-8).toFixed(1)}" y2="${yFront}" stroke="var(--cen)" stroke-width="2" stroke-dasharray="7 5"/>`;
-    out+=`<text x="${(xR-cum-12).toFixed(1)}" y="${yFront-6}" text-anchor="end" style="font:700 13px var(--f-t);fill:var(--cen)">Frontera de la finca</text>`;
-  }
+  // fronteras entre actores: líneas punteadas y nombre del actor en el margen izquierdo
+  const zs=[{y:0,a:'finca'}].concat(bounds.map(b=>({y:b.y,a:b.a})));
+  zs.forEach((z,k)=>{const y1=z.y+4,y2=(k<zs.length-1?zs[k+1].y:yB)-4,m=(y1+y2)/2;
+    out+=`<line x1="22" y1="${y1}" x2="22" y2="${y2}" stroke="var(--mute)" stroke-width="1.5"/>`;
+    out+=`<text x="14" y="${m}" text-anchor="middle" transform="rotate(-90 14 ${m})" style="font:700 12.5px var(--f-d);fill:${z.a==='finca'?'var(--cen)':'var(--ink)'};letter-spacing:.03em">${ACT[z.a].toUpperCase()}</text>`;});
+  bounds.forEach(b=>{const xe=xR-b.cum-8;
+    out+=`<line x1="0" y1="${b.y}" x2="${xe.toFixed(1)}" y2="${b.y}" stroke="${b.front?'var(--cen)':'var(--mute)'}" stroke-width="${b.front?2:1.4}" stroke-dasharray="7 5"/>`;
+    if(b.front) out+=`<text x="${(xe-4).toFixed(1)}" y="${b.y-6}" text-anchor="end" style="font:700 13px var(--f-t);fill:var(--cen)">Frontera de la finca</text>`;});
   const tot=C+Wt;
   out+=`<rect x="${(xR-cum).toFixed(1)}" y="${yB}" width="${cum.toFixed(1)}" height="5" rx="1" fill="var(--ink)"/>`;
   out+=`<rect x="${x0}" y="${yB}" width="${(C*S).toFixed(1)}" height="5" rx="1" fill="var(--s-cereza)" opacity=".4"/><rect x="${x0+C*S+4}" y="${yB}" width="${(Wt*S).toFixed(1)}" height="5" rx="1" fill="var(--k-agua)" opacity=".4"/>`;
