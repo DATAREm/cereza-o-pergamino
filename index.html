@@ -14,23 +14,25 @@
   --bg:#ffffff;--ink:#22170f;--mute:#6b5d52;--rule:#e6ddd4;--soft:#faf6f1;
   --cen:#b3192e;--fin:#9a6e2a;--open:#fdf0d8;--cut:#b9aca1;
   --f-d:"Libre Franklin",system-ui,sans-serif;--f-t:"Source Sans 3",system-ui,sans-serif;
-  --zf:#e3efdc;--zc:#f8e1e3;--zt:#ececec;--zr:#efe3d3;--pulpa:#c0283c;--muc:#e3a91c;--agua:#2f7fc4;--cisco:#9a6e2a;--pas:#6f6259;--gas:#b7aca3;--spine:#3a271a;
+  --s-cereza:#b3261e;--s-baba:#cf9f3e;--s-lavado:#b9975a;--s-pergamino:#a8875c;--s-almendra:#7d8f62;--s-excelso:#5e7b47;--s-tostado:#5a3620;--k-agua:#5a8fc4;--zf:#e3efdc;--zc:#f8e1e3;--zt:#ececec;--zr:#efe3d3;--pulpa:#c0283c;--muc:#e3a91c;--agua:#2f7fc4;--cisco:#9a6e2a;--pas:#6f6259;--gas:#b7aca3;--spine:#3a271a;
   --d-prod:#a85f26;--d-apro:#2f9e6a;--d-res:#e0662f;--d-perd:#3f7fb5;--e1:#2a78d6;--e2:#eb6834;--e3:#1baf7a;--e4:#eda100;--e5:#e87ba4;--e6:#008300;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#17110d;--ink:#f1e9e1;--mute:#b3a69a;--rule:#3a2e26;--soft:#211913;
   --cen:#ef5a68;--fin:#d09a45;--open:#2e2313;--cut:#5d5148;color-scheme:dark;
-  --zf:#1d2a1a;--zc:#33181b;--zt:#26221f;--zr:#2e2318;--pulpa:#e0485a;--muc:#c9901a;--agua:#4a9be0;--cisco:#b08236;--pas:#a1958b;--gas:#6c625b;--spine:#d9c9b8;
+  --s-cereza:#d8483c;--s-baba:#ddb15a;--s-lavado:#c9a86c;--s-pergamino:#bf9e72;--s-almendra:#93a777;--s-excelso:#7c9c63;--s-tostado:#9a6a45;--k-agua:#6fa3d8;--zf:#1d2a1a;--zc:#33181b;--zt:#26221f;--zr:#2e2318;--pulpa:#e0485a;--muc:#c9901a;--agua:#4a9be0;--cisco:#b08236;--pas:#a1958b;--gas:#6c625b;--spine:#d9c9b8;
   --d-prod:#b56a30;--d-apro:#2c9a66;--d-res:#d95926;--d-perd:#3987e5;--e1:#3987e5;--e2:#d95926;--e3:#199e70;--e4:#c98500;--e5:#d55181;--e6:#3aa655}}
 :root[data-theme="dark"]{
   --bg:#17110d;--ink:#f1e9e1;--mute:#b3a69a;--rule:#3a2e26;--soft:#211913;
   --cen:#ef5a68;--fin:#d09a45;--open:#2e2313;--cut:#5d5148;color-scheme:dark;
-  --zf:#1d2a1a;--zc:#33181b;--zt:#26221f;--zr:#2e2318;--pulpa:#e0485a;--muc:#c9901a;--agua:#4a9be0;--cisco:#b08236;--pas:#a1958b;--gas:#6c625b;--spine:#d9c9b8;
+  --s-cereza:#d8483c;--s-baba:#ddb15a;--s-lavado:#c9a86c;--s-pergamino:#bf9e72;--s-almendra:#93a777;--s-excelso:#7c9c63;--s-tostado:#9a6a45;--k-agua:#6fa3d8;--zf:#1d2a1a;--zc:#33181b;--zt:#26221f;--zr:#2e2318;--pulpa:#e0485a;--muc:#c9901a;--agua:#4a9be0;--cisco:#b08236;--pas:#a1958b;--gas:#6c625b;--spine:#d9c9b8;
   --d-prod:#b56a30;--d-apro:#2c9a66;--d-res:#d95926;--d-perd:#3987e5;--e1:#3987e5;--e2:#d95926;--e3:#199e70;--e4:#c98500;--e5:#d55181;--e6:#3aa655}
 /* balance de masa */
 .mhead{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;margin-top:20px}
 .cross{margin:0;font-size:18px}
 .cross b{font:800 clamp(24px,3vw,34px)/1 var(--f-d);color:var(--cen);white-space:nowrap}
+.vsk{margin-top:14px}
+.vsk svg{display:block;width:100%;max-width:860px;min-width:600px;height:auto}
 .fig{position:relative;min-width:980px;height:540px;margin-top:14px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;fill:var(--ink);font:15px var(--f-t)}
@@ -205,8 +207,8 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
     <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center"><div class="seg" role="group" aria-label="Modelo"><button type="button" id="m-central" aria-pressed="true">Vende cereza (central)</button><button type="button" id="m-finca" aria-pressed="false">Vende pergamino (finca)</button></div><span style="font-size:15px;font-weight:600">Beneficio</span><div class="seg" role="group" aria-label="Manejo del mucílago"><button type="button" data-proc="trad" aria-pressed="true">Tradicional</button><button type="button" data-proc="eco" aria-pressed="false">Becolsub</button></div></div>
     <p class="cross">Cruzan la frontera de la finca: <b id="crossv">611 kg</b> <span id="crossn">de cereza, todos los días de recolección</span></p>
   </div>
-  <div class="scroll"><div class="fig" id="sk" role="img" aria-label="Balance de masa de una carga, de 611 kg de cereza a 77 kg de café tostado, con el lugar donde ocurre cada etapa"><svg></svg></div></div>
-  <p class="cap">Una carga de 125 kg de pergamino seco, de cereza a tostado. La masa es la misma con beneficio tradicional o con Becolsub; cambia el destino del mucílago: las aguas mieles o la pulpa. Factores de Cenicafé (AT 370) para cereza sin seleccionar; trilla con rendimiento de 95,99; tueste medio con 15 % de pérdida. En los dos modelos el pergamino seco sale de la finca o de la central hacia un comercializador o trillador, que lo compra, lo trilla y lo selecciona. En el teléfono, desliza el diagrama.</p>
+  <div class="scroll vsk"><svg id="vsk" role="img" aria-label="Balance de masa de una carga, de 611 kg de cereza a 77 kg de café tostado, con el agua de lavado y el cierre de masa"></svg></div>
+  <p class="cap">Una carga de 125 kg de pergamino seco. Cada salida baja a la columna de la derecha, que cierra con lo que entró: la cereza y el agua de lavado. Factores de masa: Cenicafé AT 370; trilla 95,99; tueste 15 %. Agua: beneficio tradicional, 1,95 m³ de aguas mieles por tonelada de cereza (Zambrano e Isaza 1998); Becolsub, menos de 1 L por kg de pergamino seco (Cenicafé, cartilla 20). El pergamino sale hacia un comercializador o trillador en los dos modelos. En el teléfono, desliza el diagrama.</p>
   <div class="scroll"><table><thead><tr><th>Flujo</th><th class="r">kg por carga</th><th>Vende pergamino: queda en</th><th>Vende cereza: queda en</th></tr></thead><tbody id="where"></tbody></table></div>
 </div>
 </section>
@@ -705,47 +707,65 @@ const PL={F:['Finca','--zf'],C:['Central de beneficio','--zc'],T:['Comercializad
 const MODEL={central:['F','C','C','C','T','T','R'],finca:['F','F','F','F','T','T','R']};
 const PLN={F:'finca',C:'central',T:'trillador',R:'tostador'};
 let model='central', proc='trad';
-const s=document.querySelector('#sk svg');
+
+const WATER={trad:1.949*C/1000*1000-(BABA-LAV),eco:CARGA*1}; // kg ≈ L por carga
 const draw=()=>{
-  const W=s.clientWidth,H=s.clientHeight,loc=MODEL[model];
-  if(!W||!H)return;
-  const ml=34,mr=34,nw=20,y0=112,bottomPad=70;
-  const gapW=(W-ml-mr-nw*ST.length)/(ST.length-1);
-  const X=i=>ml+i*(nw+gapW);
-  const kf=Math.min((H-y0-bottomPad-44)/(C+(C-BABA)),240/C);
-  const yb=y0+C*kf+44;
-  let out='';
-  const edges=[0];
-  for(let i=1;i<ST.length;i++){if(loc[i]!==loc[i-1])edges.push(X(i-1)+nw+gapW*.22);}
-  edges.push(W);
-  const bandsPl=[loc[0]];for(let i=1;i<ST.length;i++)if(loc[i]!==loc[i-1])bandsPl.push(loc[i]);
-  bandsPl.forEach((pl,j)=>{const xa=edges[j],xb=edges[j+1];
-    out+=`<rect x="${xa}" y="0" width="${xb-xa}" height="${H}" fill="var(${PL[pl][1]})"/>`;
-    out+=`<text x="${(xa+xb)/2}" y="24" text-anchor="middle" class="b" style="font-size:16px">${PL[pl][0]}</text>`;});
-  const fx=edges[1];
-  out+=`<line x1="${fx}" y1="${y0-4}" x2="${fx}" y2="${H-6}" stroke="var(--cen)" stroke-width="2" stroke-dasharray="6 5"/>`;
-  out+=`<text x="${fx+6}" y="${H-6}" style="fill:var(--cen);font-size:14px">Frontera de la finca</text>`;
-  const PRn=PR.slice();if(proc==='eco')PRn[1]='Desmucilaginado';
-  PRn.forEach((t,i)=>{out+=`<text x="${X(i)+nw+gapW/2}" y="56" text-anchor="middle" style="fill:var(--mute);font-size:14px">${t}</text>`;});
-  ST.forEach(([n,m],i)=>{
-    if(i<ST.length-1){
-      const nx=ST[i+1][1],xa=X(i)+nw,xbx=X(i+1);
-      out+=`<path d="M${xa},${y0} L${xbx},${y0} L${xbx},${y0+nx*kf} L${xa},${y0+nx*kf} Z" fill="var(--spine)" fill-opacity=".22"/>`;
-      const pv=m-nx,ph=pv*kf,px=xa+gapW*.62,py=yb,ta=y0+nx*kf,tb=y0+m*kf;
-      const pl=PLN[loc[i+1]]+(i===1?(proc==='trad'?' · aguas mieles':' · a la pulpa'):'');
-      const nm=i===1&&proc==='eco'?'Mucílago':PE[i][0];
-      out+=`<path class="pe" d="M${xa},${ta} C${px-gapW*.1},${ta} ${px-gapW*.2},${py} ${px},${py} L${px},${py+ph} C${px-gapW*.25},${py+ph} ${px-gapW*.15},${tb} ${xa},${tb} Z" fill="var(${PE[i][1]})" fill-opacity=".45"><title>${nm}: ${f0(pv)} kg por carga (${f1(pv/C*100)} % de la cereza), queda en ${pl}</title></path>`;
-      out+=`<rect x="${px}" y="${py}" width="14" height="${Math.max(ph,2)}" fill="var(${PE[i][1]})" rx="2"/>`;
-      const ly=py+Math.max(ph,2);
-      out+=`<text x="${px+7}" y="${ly+18}" text-anchor="middle" class="b">${nm}</text><text x="${px+7}" y="${ly+36}" text-anchor="middle">${f0(pv)} kg · ${pl}</text>`;
+  const sv=document.getElementById('vsk');
+  const W=660,x0=16,xR=W-16,S=0.14,F=15;
+  const NODES=[['Café cereza',C,'--s-cereza','Fruto recolectado, sin seleccionar'],['Café en baba',BABA,'--s-baba','Relación cereza:baba 1,80'],['Café lavado',LAV,'--s-lavado','Relación cereza:lavado 2,46'],['Pergamino seco (CPS)',CARGA,'--s-pergamino','Relación cereza:pergamino 4,89 · una carga'],['Café almendra',ALM,'--s-almendra','Relación cereza:almendra 6,23'],['Café excelso',EXC,'--s-excelso','Rendimiento en trilla 95,99'],['Café tostado',TOS,'--s-tostado','15 % de pérdida en el tueste']];
+  const loc=model==='central'?['central','central','central','trillador','trillador','tostador']:['finca','finca','finca','trillador','trillador','tostador'];
+  const t=proc==='trad';
+  const PEELS=[['Pulpa fresca','Despulpado','--pulpa','compost o biogás'],[t?'Mucílago y flotes':'Mucílago',t?'Fermentación y lavado':'Desmucilaginado (Becolsub)','--muc',t?'sale con las aguas mieles':'se mezcla con la pulpa'],['Agua del grano','Escurrido y secado','--agua','vapor'],['Cisco','Trilla','--cisco','se vende'],['Pasilla','Clasificación','--pas','se vende'],['Gases de tueste','Tueste','--gas','atmósfera']];
+  const Wt=WATER[proc];
+  let out='',defs='',fl=[],y=8,cum=0,yFront=null;
+  const g0=v=>f0(v), pc=v=>f1(v/C*100)+' %';
+  NODES.forEach(([n,v,c,f],i)=>{
+    const w=v*S,last=i===NODES.length-1;
+    out+=`<text x="${x0}" y="${y+15}" style="font:700 ${F}px var(--f-t);fill:var(--ink)">${n}<tspan style="font-weight:400;fill:var(--mute)" dx="6">${g0(v)} kg · ${pc(v)}</tspan></text>`;
+    out+=`<text x="${x0}" y="${y+31}" style="font:400 12.5px var(--f-t);fill:var(--mute)">${f}</text>`;
+    out+=`<rect x="${x0}" y="${y+38}" width="${w.toFixed(1)}" height="5" rx="1" fill="var(${c})"/>`;
+    const segStart=y+43;
+    if((model==='central'&&i===0)||(model==='finca'&&i===3)) yFront=segStart+1;
+    let tt,xc,col;
+    if(last){tt=w;xc=x0+tt/2;col=c}else{tt=Math.max(PEELS[i][0]&&(v-NODES[i+1][1])*S,1.6);xc=x0+NODES[i+1][1]*S+tt/2;col=PEELS[i][2]}
+    const r=tt/2+12,yc=segStart+tt/2+(last?16:44),lx=xR-cum-tt/2,r2=tt/2+10;
+    fl.push({t:tt,xc,s:segStart,yc,r,lx,r2,c:col,lab:last?n:PEELS[i][0]});cum+=tt;
+    let segEnd=yc+tt/2+26;
+    if(!last){
+      const p=PEELS[i],lab=xc+tt/2+14;
+      out+=`<text x="${lab.toFixed(1)}" y="${(yc-tt/2-24).toFixed(1)}" style="font:700 14px var(--f-t);fill:var(--ink)">${p[0]}</text>`;
+      out+=`<text x="${lab.toFixed(1)}" y="${(yc-tt/2-9).toFixed(1)}" style="font:400 12.5px var(--f-t);fill:var(--ink)">${g0(v-NODES[i+1][1])} kg · ${pc(v-NODES[i+1][1])}<tspan style="fill:var(--mute)" dx="6">${p[1]} · ${p[3]} · ${loc[i]}</tspan></text>`;
+      // agua de lavado: entra al lado del tronco en el paso de lavado y sale por su propio carril
+      if(i===1){
+        const tw=Wt*S, wx=x0+v*S, ys=yc+tt/2+18, ywc=ys+tw/2+40, rw=tw/2+12, lxw=xR-cum-tw/2, r2w=tw/2+10, xcw=wx+tw/2;
+        out+=`<path d="M${xcw-7},${ys-12} L${xcw+7},${ys-12} L${xcw},${ys-2} Z" fill="var(--k-agua)"/>`;
+        out+=`<text x="${(wx+tw+14).toFixed(1)}" y="${(ywc-tw/2-24).toFixed(1)}" style="font:700 14px var(--f-t);fill:var(--ink)">Agua de lavado: entra y sale</text>`;
+        out+=`<text x="${(wx+tw+14).toFixed(1)}" y="${(ywc-tw/2-9).toFixed(1)}" style="font:400 12.5px var(--f-t);fill:var(--ink)">${t?'':'hasta '}${g0(Wt)} L<tspan style="fill:var(--mute)" dx="6">${t?'sale como aguas mieles con el mucílago':'menos de 1 L por kg de pergamino'} · ${loc[1]}</tspan></text>`;
+        fl.push({t:tw,xc:xcw,s:ys,yc:ywc,r:rw,lx:lxw,r2:r2w,c:'--k-agua',lab:'Agua de lavado',water:true});cum+=tw;
+        segEnd=Math.max(segEnd,ywc+tw/2+26);
+      }
+      const wn=NODES[i+1][1]*S;
+      defs+=`<linearGradient id="vg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(${c})"/><stop offset="1" stop-color="var(${NODES[i+1][2]})"/></linearGradient>`;
+      out+=`<rect x="${x0}" y="${segStart}" width="${wn.toFixed(1)}" height="${(segEnd-segStart).toFixed(1)}" fill="url(#vg${i})"/>`;
     }
-    out+=`<rect x="${X(i)}" y="${y0}" width="${nw}" height="${m*kf}" fill="var(--spine)" rx="2"><title>${n}: ${f0(m)} kg</title></rect>`;
-    const an=i===0?'start':i===ST.length-1?'end':'middle';
-    out+=`<text x="${X(i)+nw/2}" y="${y0-26}" text-anchor="${an}" class="b">${n}</text><text x="${X(i)+nw/2}" y="${y0-8}" text-anchor="${an}">${f0(m)} kg</text>`;
+    y=segEnd;
   });
-  s.innerHTML=out;
+  const yB=y+6;
+  const paths=fl.map(f=>`<path d="M${f.xc.toFixed(1)} ${f.s.toFixed(1)} L${f.xc.toFixed(1)} ${(f.yc-f.r).toFixed(1)} Q${f.xc.toFixed(1)} ${f.yc.toFixed(1)} ${(f.xc+f.r).toFixed(1)} ${f.yc.toFixed(1)} L${(f.lx-f.r2).toFixed(1)} ${f.yc.toFixed(1)} Q${f.lx.toFixed(1)} ${f.yc.toFixed(1)} ${f.lx.toFixed(1)} ${(f.yc+f.r2).toFixed(1)} L${f.lx.toFixed(1)} ${yB.toFixed(1)}" fill="none" stroke-width="${Math.max(f.t-1.5,1.2).toFixed(1)}" stroke="var(${f.c})" opacity=".85"><title>${f.lab}</title></path>`).join('');
+  if(yFront!==null){
+    out+=`<line x1="${x0}" y1="${yFront}" x2="${(xR-cum-8).toFixed(1)}" y2="${yFront}" stroke="var(--cen)" stroke-width="2" stroke-dasharray="7 5"/>`;
+    out+=`<text x="${(xR-cum-12).toFixed(1)}" y="${yFront-6}" text-anchor="end" style="font:700 13px var(--f-t);fill:var(--cen)">Frontera de la finca</text>`;
+  }
+  const tot=C+Wt;
+  out+=`<rect x="${(xR-cum).toFixed(1)}" y="${yB}" width="${cum.toFixed(1)}" height="5" rx="1" fill="var(--ink)"/>`;
+  out+=`<rect x="${x0}" y="${yB}" width="${(C*S).toFixed(1)}" height="5" rx="1" fill="var(--s-cereza)" opacity=".4"/><rect x="${x0+C*S+4}" y="${yB}" width="${(Wt*S).toFixed(1)}" height="5" rx="1" fill="var(--k-agua)" opacity=".4"/>`;
+  out+=`<text x="${xR}" y="${yB+24}" text-anchor="end" style="font:700 ${F}px var(--f-t);fill:var(--ink)">Total de salidas<tspan style="font-weight:400;fill:var(--mute)" dx="6">${g0(tot)} kg</tspan></text>`;
+  out+=`<text x="${xR}" y="${yB+40}" text-anchor="end" style="font:400 12.5px var(--f-t);fill:var(--mute)">Igual a lo que entró: ${g0(C)} kg de cereza + ${t?'':'hasta '}${g0(Wt)} L de agua</text>`;
+  out+=`<text x="${x0}" y="${yB+24}" style="font:400 12.5px var(--f-t);fill:var(--mute)">Entradas: cereza y agua</text>`;
+  const H=Math.ceil(yB+52);
+  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  sv.innerHTML=`<defs>${defs}</defs>${paths}${out}`;
 };
-new ResizeObserver(draw).observe(s);
 const setModel=m=>{model=m;
   document.getElementById('m-central').setAttribute('aria-pressed',m==='central');
   document.getElementById('m-finca').setAttribute('aria-pressed',m==='finca');
@@ -755,10 +775,11 @@ const setModel=m=>{model=m;
 document.getElementById('m-central').addEventListener('click',()=>setModel('central'));
 document.getElementById('m-finca').addEventListener('click',()=>setModel('finca'));
 const renderWhere=()=>{
-const WH=[['Pulpa',C-BABA,'--pulpa','Finca','Central'],[proc==='trad'?'Mucílago y flotes':'Mucílago',BABA-LAV,'--muc',proc==='trad'?'Finca (aguas mieles)':'Finca (mezclado con la pulpa)',proc==='trad'?'Central (aguas mieles)':'Central (mezclado con la pulpa)'],['Agua',LAV-CARGA,'--agua','Finca (escurrido y vapor)','Central'],['Cisco',CARGA-ALM,'--cisco','Trillador','Trillador'],['Pasilla',ALM-EXC,'--pas','Trillador','Trillador'],['Gases de tueste',EXC-TOS,'--gas','Tostador','Tostador'],['Excelso que llega al tostador',EXC,'--spine','Trillador → tostador','Trillador → tostador']];
+const WH=[['Pulpa',C-BABA,'--pulpa','Finca','Central'],[proc==='trad'?'Mucílago y flotes':'Mucílago',BABA-LAV,'--muc',proc==='trad'?'Finca (aguas mieles)':'Finca (mezclado con la pulpa)',proc==='trad'?'Central (aguas mieles)':'Central (mezclado con la pulpa)'],['Agua del grano',LAV-CARGA,'--agua','Finca (escurrido y vapor)','Central'],['Agua de lavado (L)',WATER[proc],'--k-agua',proc==='trad'?'Finca (aguas mieles)':'Finca (lixiviados)',proc==='trad'?'Central (aguas mieles)':'Central (lixiviados)'],['Cisco',CARGA-ALM,'--cisco','Trillador','Trillador'],['Pasilla',ALM-EXC,'--pas','Trillador','Trillador'],['Gases de tueste',EXC-TOS,'--gas','Tostador','Tostador'],['Excelso que llega al tostador',EXC,'--spine','Trillador → tostador','Trillador → tostador']];
 document.getElementById('where').innerHTML=WH.map(r=>`<tr><td><span class="dot" style="background:var(${r[2]})"></span>${r[0]}</td><td class="r">${f0(r[1])}</td><td>${r[3]}</td><td>${r[4]===r[3]?r[4]:'<b>'+r[4]+'</b>'}</td></tr>`).join('');
 };
 renderWhere();
+draw();
 
 /* ---------- tortas ---------- */
 const arc=(cx,cy,r0,r1,a0,a1)=>{const big=a1-a0>Math.PI?1:0,p=(r,a)=>(cx+r*Math.cos(a)).toFixed(2)+' '+(cy+r*Math.sin(a)).toFixed(2);
