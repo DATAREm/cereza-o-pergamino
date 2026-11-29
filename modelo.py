@@ -123,8 +123,8 @@ def main(args):
             x[k] = v if k == "regla" else float(v)
     r = modelo(x)
     print("Árbol de una carga (pesos de hoy por carga)")
-    print(f"  VE central (vender cereza):  {pesos(r['VEA'])}")
-    print(f"  VE finca (beneficiar):       {pesos(r['VEB'])}")
+    print(f"  E(V) central (vender cereza):  {pesos(r['VEA'])}")
+    print(f"  E(V) finca (beneficiar):       {pesos(r['VEB'])}")
     print(f"  Diferencia central − finca:  {pesos(r['diferencia'])}")
     for nombre, B in (("sin lluvia", r["B0"]), ("con lluvia", r["B1"])):
         print(f"  Finca {nombre}: vender ya {pesos(B['ya'])}, guardar {pesos(B['guarda'])}"

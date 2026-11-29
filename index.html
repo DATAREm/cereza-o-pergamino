@@ -226,7 +226,7 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
     <p style="max-width:70ch;font-size:16px">Mueve cualquier supuesto y el árbol se vuelve a resolver. La rama que gana va en color; las que se descartan en una decisión llevan dos rayas.</p>
     <div class="scroll tree"><svg id="tree" role="img" viewBox="0 0 980 600" aria-label="Árbol de decisión resuelto"></svg></div>
     <div class="legend">
-      <span>■ decisión del caficultor</span><span>● azar</span><span>◆ condición fijada por la central y la geografía</span><span>◀ resultado, en pesos de hoy por carga</span><span>VE = valor esperado</span>
+      <span>■ decisión del caficultor</span><span>● azar</span><span>◆ condición fijada por la central y la geografía</span><span>◀ resultado, en pesos de hoy por carga</span><span>E(V) = valor esperado</span>
     </div>
     <details class="sub">
       <summary>Cómo se resolvió el árbol y sus ocho resultados</summary>
@@ -235,7 +235,7 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
     </details>
 
     <h2 style="margin-top:38px">Los umbrales: dónde cambia la decisión</h2>
-    <p style="max-width:72ch;font-size:16px">Cada tarjeta despeja una variable de la igualdad VE<sub>central</sub> = VE<sub>finca</sub>, dejando las demás como están. El primer umbral responde la pregunta que falta en las cifras públicas: cuánto tendría que pagar la central para que vender cereza no sea perder. Leído desde la central, π_c* es el precio mínimo al que esta finca no pierde vendiéndole cereza; para fijar un precio haría falta conocer cómo se reparte π_c* entre sus proveedores.</p>
+    <p style="max-width:72ch;font-size:16px">Cada tarjeta despeja una variable de la igualdad E(V<sub>central</sub>) = E(V<sub>finca</sub>), dejando las demás como están. El primer umbral responde la pregunta que falta en las cifras públicas: cuánto tendría que pagar la central para que vender cereza no sea perder. Leído desde la central, π_c* es el precio mínimo al que esta finca no pierde vendiéndole cereza; para fijar un precio haría falta conocer cómo se reparte π_c* entre sus proveedores.</p>
     <div class="thr" id="thr"></div>
 
     <details class="sub" style="margin-top:30px">
@@ -271,31 +271,31 @@ Rama central (vender cereza)
   P_A   = π_c · P(FR_A)
   n_v   = ⌈611 / Q⌉
   C_t   = n_v · (c_f + 2 · k · d)
-  VE_A  = P_A − C_t + b + ρ · R · P₉₄ · δ(t_R)
+  E(V_A)  = P_A − C_t + b + ρ · R · P₉₄ · δ(t_R)
 
 Rama finca (beneficiar)
   V_ya(FR) = P(FR) · δ(t_b) + v_N − C_b
   V_g(FR)  = P(FR) · [1 + (2u − 1) · σ] · δ(t_b + T)
              + v_N − C_b − c_s
   D(FR)    = máx[ V_ya(FR), V_g(FR) ]
-  VE_B     = (1 − p_ll) · D(FR_j) + p_ll · D(FR_j + ΔFR)
+  E(V_B)     = (1 − p_ll) · D(FR_j) + p_ll · D(FR_j + ΔFR)
 
-Decisión: central si VE_A > VE_B</pre>
+Decisión: central si E(V_A) > E(V_B)</pre>
   </div>
   <div>
     <h2>Los umbrales, despejados</h2>
-    <p style="font-size:16px">Se obtienen igualando VE<sub>A</sub> y VE<sub>B</sub>. La tasa i* no tiene forma cerrada y se busca numéricamente entre 0 y 1.000 % anual.</p>
+    <p style="font-size:16px">Se obtienen igualando E(V<sub>A</sub>) y E(V<sub>B</sub>). La tasa i* no tiene forma cerrada y se busca numéricamente entre 0 y 1.000 % anual.</p>
 <pre class="fx">Precio mínimo de la cereza
-  π_c* = [VE_B + C_t − b − ρ·R·P₉₄·δ(t_R)] / P(FR_A)
+  π_c* = [E(V_B) + C_t − b − ρ·R·P₉₄·δ(t_R)] / P(FR_A)
 
 Distancia máxima a la central
-  d*   = { [P_A + b + ρ·R·P₉₄·δ(t_R) − VE_B] / n_v − c_f } / 2k
+  d*   = { [P_A + b + ρ·R·P₉₄·δ(t_R) − E(V_B)] / n_v − c_f } / 2k
 
 Costo de beneficio que hace preferir la central
-  C_b* = C_b + VE_B − VE_A
+  C_b* = C_b + E(V_B) − E(V_A)
 
 Probabilidad de lluvia que hace preferir la central
-  p_ll* = [D(FR_j) − VE_A] / [D(FR_j) − D(FR_j + ΔFR)]
+  p_ll* = [D(FR_j) − E(V_A)] / [D(FR_j) − D(FR_j + ΔFR)]
 
 Lo que cede un buen caficultor con precio uniforme
   S    = π_c · P₉₄ · s · (FR̄ − FR_j)
@@ -371,8 +371,8 @@ Alza promedio necesaria para que guardar pague
   c_k   : costo social por unidad de k (sin precio de mercado)
 
 Valor social de cada rama
-  VS_A = VE_A − E_A
-  VS_B = VE_B − E_B</pre>
+  VS_A = E(V_A) − E_A
+  VS_B = E(V_B) − E_B</pre>
   <div class="q" style="max-width:72ch"><b>Preguntas abiertas:</b> en Colombia existen el permiso de vertimientos y la tasa retributiva. ¿Se aplican en la práctica a las fincas cafeteras pequeñas? ¿Qué fracción de lo que recibe trata la central, y quién paga ese tratamiento dentro de π_c?</div>
 </div>
 </section>
@@ -554,7 +554,7 @@ function drawTree(r){
   const ci=(n,c)=>o+=`<circle cx="${n.x}" cy="${n.y}" r="8.5" fill="${c}"/>`;
   const di=(n,c)=>o+=`<path d="M${n.x},${n.y-11} L${n.x+11},${n.y} L${n.x},${n.y+11} L${n.x-11},${n.y} Z" fill="${c}"/>`;
   const leaf=(yy,v,act,t)=>{o+=`<path d="M${Xn.leaf+12},${yy-7} L${Xn.leaf},${yy} L${Xn.leaf+12},${yy+7} Z" fill="${act?'var(--ink)':'var(--cut)'}"/><text x="${Xn.leaf+18}" y="${yy+5}" class="v${act?'':' cutv'}">${mil(v)}<title>${t}</title></text>`};
-  const val=(n,v,c)=>o+=`<text x="${n.x-14}" y="${n.y+24}" text-anchor="end" class="v" style="fill:${c}">VE ${mil(v)}</text>`;
+  const val=(n,v,c)=>o+=`<text x="${n.x-14}" y="${n.y+24}" text-anchor="end" class="v" style="fill:${c}">E(V) ${mil(v)}</text>`;
   const L=yy=>({x:Xn.leaf,y:yy,leaf:true});
   const pct=p=>dc(p,2);
   const x=X;
@@ -614,18 +614,18 @@ function thresholds(r){
   const extra=x.b+x.rho*r.Rv;
   const PFA=r.P(r.FRA);
   const pic=(r.EVB+r.Ct-extra)/PFA*100, perKg=pic/100*PFA/MC;
-  out.push({h:'¿Cuánto tendría que pagar la central?',big:`${dc(pic,1)} %`,p:`del valor del pergamino de esa carga, unos <b class="num">$${g3(perKg)} por kg de cereza</b>. Con π_c en ${dc(x.pic,1)} % ${x.pic>pic?'la central ya lo supera.':'le faltan '+dc(pic-x.pic,1)+' puntos.'}`,f:'π_c* = [VE_B + C_t − b − ρ·R·P₉₄·δ(t_R)] / P(FR_A)'});
+  out.push({h:'¿Cuánto tendría que pagar la central?',big:`${dc(pic,1)} %`,p:`del valor del pergamino de esa carga, unos <b class="num">$${g3(perKg)} por kg de cereza</b>. Con π_c en ${dc(x.pic,1)} % ${x.pic>pic?'la central ya lo supera.':'le faltan '+dc(pic-x.pic,1)+' puntos.'}`,f:'π_c* = [E(V_B) + C_t − b − ρ·R·P₉₄·δ(t_R)] / P(FR_A)'});
   if(x.k>0){const d=((r.PA+extra-r.EVB)/r.nv-x.cf)/(2*x.k);
-    out.push({h:'¿Hasta qué distancia conviene?',big:d<0?'Ni a 0 km':`${dc(d,1)} km`,p:d<0?'Con estos valores la central no conviene ni con la finca al lado: el transporte no es lo que decide.':`La central conviene si la finca está a menos de esa distancia, con ${r.nv} viajes por carga de ${g3(x.Q)} kg.`,f:'d* = {[P_A + b + ρ·R·P₉₄·δ(t_R) − VE_B]/n_v − c_f} / 2k'});
+    out.push({h:'¿Hasta qué distancia conviene?',big:d<0?'Ni a 0 km':`${dc(d,1)} km`,p:d<0?'Con estos valores la central no conviene ni con la finca al lado: el transporte no es lo que decide.':`La central conviene si la finca está a menos de esa distancia, con ${r.nv} viajes por carga de ${g3(x.Q)} kg.`,f:'d* = {[P_A + b + ρ·R·P₉₄·δ(t_R) − E(V_B)]/n_v − c_f} / 2k'});
   } else out.push({h:'¿Hasta qué distancia conviene?',big:'—',p:'Con costo por km en cero, la distancia no cambia nada.',f:'d* = {…} / 2k'});
   const Cb=x.Cb+r.EVB-r.EVA;
-  out.push({h:'¿Qué costo de beneficio la hace preferible?',big:Cb<0?'Ninguno':`$${g3(Cb/1000)} mil`,p:Cb<0?'La central conviene aun si beneficiar y secar no costara nada.':`por carga. Si beneficiar y secar cuesta más que eso, conviene la central. Hoy: $${g3(x.Cb/1000)} mil.`,f:'C_b* = C_b + VE_B − VE_A'});
+  out.push({h:'¿Qué costo de beneficio la hace preferible?',big:Cb<0?'Ninguno':`$${g3(Cb/1000)} mil`,p:Cb<0?'La central conviene aun si beneficiar y secar no costara nada.':`por carga. Si beneficiar y secar cuesta más que eso, conviene la central. Hoy: $${g3(x.Cb/1000)} mil.`,f:'C_b* = C_b + E(V_B) − E(V_A)'});
   const dD=r.B0.D-r.B1.D;
-  if(Math.abs(dD)<1) out.push({h:'¿Con cuánta lluvia conviene la central?',big:'—',p:'Con ΔFR en cero la lluvia no cambia el valor.',f:'p_ll* = [D(FR_j) − VE_A] / [D(FR_j) − D(FR_j+ΔFR)]'});
+  if(Math.abs(dD)<1) out.push({h:'¿Con cuánta lluvia conviene la central?',big:'—',p:'Con ΔFR en cero la lluvia no cambia el valor.',f:'p_ll* = [D(FR_j) − E(V_A)] / [D(FR_j) − D(FR_j+ΔFR)]'});
   else{const p=(r.B0.D-r.EVA)/dD;
-    out.push({h:'¿Con cuánta lluvia conviene la central?',big:p<0?'Aun sin lluvia':p>1?'Ni con lluvia segura':`p_ll > ${dc(p,2)}`,p:p<0?'La central conviene aunque el secado nunca se dañe.':p>1?`Perder ${dc(x.dFR,1)} puntos de factor no alcanza para que la central gane.`:`La central conviene si la probabilidad de que la lluvia dañe el secado supera ese valor. Hoy: ${dc(x.pll,2)}.`,f:'p_ll* = [D(FR_j) − VE_A] / [D(FR_j) − D(FR_j+ΔFR)]'});}
+    out.push({h:'¿Con cuánta lluvia conviene la central?',big:p<0?'Aun sin lluvia':p>1?'Ni con lluvia segura':`p_ll > ${dc(p,2)}`,p:p<0?'La central conviene aunque el secado nunca se dañe.':p>1?`Perder ${dc(x.dFR,1)} puntos de factor no alcanza para que la central gane.`:`La central conviene si la probabilidad de que la lluvia dañe el secado supera ese valor. Hoy: ${dc(x.pll,2)}.`,f:'p_ll* = [D(FR_j) − E(V_A)] / [D(FR_j) − D(FR_j+ΔFR)]'});}
   const si=solveI(rule);
-  out.push({h:'¿Desde qué tasa de interés conviene?',big:si.i===null?'No cambia':`${si.from==='B'?'i > ':'i < '}${g3(si.i)} %`,p:si.i===null?`Entre 0 y 1.000 % anual siempre conviene ${si.sign==='A'?'la central':'beneficiar'}.`:si.from==='B'?'anual. Por encima, el pago inmediato de la central pesa más que lo que se pierde en precio.':'anual. Por encima, la reliquidación descontada pesa tanto que conviene beneficiar.',f:'se busca numéricamente: VE_A(i) = VE_B(i)'});
+  out.push({h:'¿Desde qué tasa de interés conviene?',big:si.i===null?'No cambia':`${si.from==='B'?'i > ':'i < '}${g3(si.i)} %`,p:si.i===null?`Entre 0 y 1.000 % anual siempre conviene ${si.sign==='A'?'la central':'beneficiar'}.`:si.from==='B'?'anual. Por encima, el pago inmediato de la central pesa más que lo que se pierde en precio.':'anual. Por encima, la reliquidación descontada pesa tanto que conviene beneficiar.',f:'se busca numéricamente: E(V_A) = E(V_B) en función de i'});
   const S=x.pic/100*(r.P(x.FRj)-r.P(x.FRbar));
   out.push({h:'¿Cuánto cede tu calidad con precio uniforme?',big:Math.abs(S)<500?'$0':`${S>0?'':'+'}$${g3(Math.abs(S)/1000)} mil`,p:Math.abs(S)<500?'Tu factor es igual al promedio: la regla de precio no te cambia nada.':S>0?`por carga que tu café le transfiere a los demás proveedores, porque tu factor (${dc(x.FRj,1)}) es mejor que el promedio (${dc(x.FRbar,1)}).`:`por carga que recibes de los demás, porque tu factor es peor que el promedio.`,f:'S = π_c · P₉₄ · s · (FR̄ − FR_j)'});
   const dT=r.dl(x.T), gs=(1+x.cs/(r.B0.p*r.dl(x.tb)))/dT-1, ge=(2*x.u-1)*x.sig/100;
@@ -653,7 +653,7 @@ function tornado(){
     if(b>0){const s=Math.max(a,0);seg+=`<div class="seg2" style="left:${sx(s)}%;width:${sx(b)-sx(s)}%;background:var(--cen)"></div>`}
     return `<div class="trow" title="${r.D.l}: de ${loTxt} a ${hiTxt}, la diferencia va de ${smil(r.lo)} a ${smil(r.hi)}"><span>${r.D.l} <b style="font-family:var(--f-d);font-size:12.5px;color:var(--mute)">${r.D.sym}</b>${flip?' <span class="flip">· cambia la decisión</span>':''}</span>
       <div class="track">${seg}<div class="z" style="left:calc(${z}% - 1px)"></div><div class="base" style="left:calc(${sx(base)}% - 1px)"></div></div>
-      <span class="rng">${loTxt} → ${hiTxt}</span></div>`}).join('')+`<p class="cap">Diferencia VE central − VE finca. Línea gruesa: cero, donde la decisión cambia. Línea gris: los valores actuales (${smil(base)}). Rojo: tramo donde conviene la central; ámbar: donde conviene beneficiar.</p>`;
+      <span class="rng">${loTxt} → ${hiTxt}</span></div>`}).join('')+`<p class="cap">Diferencia E(V) central − E(V) finca. Línea gruesa: cero, donde la decisión cambia. Línea gris: los valores actuales (${smil(base)}). Rojo: tramo donde conviene la central; ámbar: donde conviene beneficiar.</p>`;
 }
 
 /* ---------- render ---------- */
@@ -668,8 +668,8 @@ function render(){
   document.getElementById('steps').innerHTML=`<b>Cómo se resolvió, de derecha a izquierda</b><ol>
    <li>${B(r.B0,'Sin lluvia')}</li>
    <li>${B(r.B1,'Con lluvia')}</li>
-   <li>Lluvia: ${dc(1-X.pll,2)} × ${mil(r.B0.D)} + ${dc(X.pll,2)} × ${mil(r.B1.D)} = <b class="num">VE finca ${mil(r.EVB)}</b>.</li>
-   <li>Reliquidación: ${mil(r.A2)} + ${dc(X.rho,2)} × ${mil(r.Rv)} = <b class="num">VE central ${mil(r.EVA)}</b>.</li>
+   <li>Lluvia: ${dc(1-X.pll,2)} × ${mil(r.B0.D)} + ${dc(X.pll,2)} × ${mil(r.B1.D)} = <b class="num">E(V) finca ${mil(r.EVB)}</b>.</li>
+   <li>Reliquidación: ${mil(r.A2)} + ${dc(X.rho,2)} × ${mil(r.Rv)} = <b class="num">E(V) central ${mil(r.EVA)}</b>.</li>
    <li>Decisión: se queda la rama mayor, <b>${winA?'la central':'beneficiar'}</b>, por ${mil(Math.abs(r.delta))}.</li></ol>`;
   // tabla de hojas
   const rows=[
