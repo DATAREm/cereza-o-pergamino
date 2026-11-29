@@ -13,7 +13,7 @@ Q,Q,Kg de cereza por viaje,200,kg,ejemplo,"Lo que se recoge en el día, hasta lo
 k,k,Costo por km recorrido,1500,$,ejemplo,,800,2500
 cf,c_f,Costo fijo por viaje: cargue y tiempo,10000,$,ejemplo,Incluye el tiempo del viaje. Sin la compra del vehículo.,0,25000
 b,b,Biofertilizante que vuelve a la finca,0,$,falta dato,,0,30000
-Cb,C_b,Costo de beneficiar y secar una carga,100000,$,ejemplo,"Costo variable: jornales, agua y energía. Sin la inversión en equipos.",50000,200000
+Cb,C_b,Costo de beneficiar y secar una carga,76250,$,con fuente,"Londoño (2024), Costos de producción de café 2024, Acuerdo Café, Bosque y Clima: COP 610/kg CPS promedio; 480 en fincas de hasta 5 ha, 940 en más de 10 ha. Incluye fletes. 1.283 fincas, no representativo del país",60000,117500
 tb,t_b,Días de beneficio y secado hasta vender,15,días,ejemplo,,8,20
 pll,p_ll,Probabilidad de que la lluvia dañe el secado,0.3,p,ejemplo,,0.1,0.6
 dFR,ΔFR,Puntos de factor que se pierden si llueve,3,puntos,ejemplo,,1,6

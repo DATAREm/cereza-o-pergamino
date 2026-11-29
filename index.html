@@ -351,7 +351,7 @@ Alza promedio necesaria para que guardar pague
   <div class="scroll"><table>
    <thead><tr><th>Actor</th><th>Dentro del árbol: costo por carga</th><th>Fuera: inversión en maquinaria</th><th>Fuera: inversión de tiempo</th></tr></thead>
    <tbody>
-   <tr><td><b>Productor que beneficia</b></td><td>Jornales, agua y energía de beneficio y secado (C_b); pulpa como abono (v_N); costo de guardar (c_s)</td><td>Despulpadora, tanques, secador o marquesina, bodega, y su reposición</td><td>Supervisión del secado y administración de la venta</td></tr>
+   <tr><td><b>Productor que beneficia</b></td><td>Beneficio y secado (C_b): jornales, energía, combustible, costales, mantenimiento y fletes de cereza y de café seco, según Londoño (2024); pulpa como abono (v_N); costo de guardar (c_s)</td><td>Despulpadora, tanques, secador o marquesina, bodega, y su reposición</td><td>Supervisión del secado y administración de la venta</td></tr>
    <tr><td><b>Productor que vende cereza</b></td><td>Costo por viaje y por km (c_f, k)</td><td>Vehículo propio o contratado por toda la cosecha</td><td>Horas de viaje diario en la cosecha, más allá de lo que incluye c_f</td></tr>
    <tr><td><b>Central de beneficio</b></td><td>Precio que paga (π_c), regla de precio y reliquidación</td><td>Planta, equipos de beneficio y secado, tratamiento de aguas mieles</td><td>Recepción y muestreo de cada entrega; capital de trabajo para pagar el día de entrega</td></tr>
    </tbody></table></div>
@@ -396,7 +396,7 @@ Valor social de cada rama
 <section class="band" id="aporta" style="border-top:1px solid var(--rule)">
 <div class="wrap">
   <h2>Descarga el modelo y aporta datos</h2>
-  <p style="max-width:72ch">Este árbol es un trabajo en proceso: 9 de sus 25 valores no tienen dato público y 12 son ejemplos. Si tienes uno de esos datos con su fuente, o encuentras un error, súmalo al repositorio.</p>
+  <p style="max-width:72ch">Este árbol es un trabajo en proceso: 9 de sus 25 valores no tienen dato público y 11 son ejemplos. Si tienes uno de esos datos con su fuente, o encuentras un error, súmalo al repositorio.</p>
   <div class="dl">
     <a class="dlc" href="https://datarem.github.io/cereza-o-pergamino/modelo.xlsx" download><b>modelo.xlsx</b><span>El mismo árbol en Excel. Cambia las celdas azules de la hoja Supuestos.</span></a>
     <a class="dlc" href="https://datarem.github.io/cereza-o-pergamino/modelo.py" download><b>modelo.py</b><span>El mismo modelo en Python, desde la línea de comandos. Incluye los umbrales.</span></a>
@@ -407,7 +407,7 @@ Valor social de cada rama
   <ul style="max-width:72ch">
     <li><b>Un dato:</b> abre un <a href="https://github.com/DATAREm/cereza-o-pergamino/issues/new/choose">issue con la plantilla “Aportar un dato”</a>. Indica qué valor, de dónde sale, para qué región y año.</li>
     <li><b>Un error o una mejora del modelo:</b> abre un issue o propón el cambio con un pull request sobre modelo.py, modelo.xlsx o la página. Los tres tienen que dar el mismo resultado.</li>
-    <li><b>Lo que más falta:</b> el precio que paga la central por la cereza, su regla de precio, cuánto paga en la reliquidación, el costo de beneficiar una carga en finca y el costo de producción por carga en Huila.</li>
+    <li><b>Lo que más falta:</b> el precio que paga la central por la cereza, su regla de precio, cuánto paga en la reliquidación y el costo de producción por carga en Huila.</li>
   </ul>
 </div>
 </section>
@@ -434,6 +434,7 @@ Valor social de cada rama
       <li>Sadeghian, S., Mejía, B. y Arcila, J. (2006). Composición elemental de frutos de café y extracción de nutrientes por la cosecha. <a href="https://www.cenicafe.org/es/publications/arc057(04)251-261.pdf">Cenicafé 57(4): 251-261</a>. Nutrientes de la pulpa.</li>
       <li>Portafolio (may 2026). <a href="https://www.portafolio.co/economia/agro/huila-pone-en-marcha-central-que-cambia-la-forma-de-procesar-cafe-en-colombia-494774">Huila pone en marcha central que cambia la forma de procesar café</a>. Pago inmediato.</li>
       <li>Agronegocios (26 may 2026). <a href="https://www.agronegocios.co/agricultura/fedecafe-inaugura-planta-de-beneficio-del-cafe-para-reducir-los-tiempos-de-trabajo-4400742">Fedecafé inaugura planta de beneficio</a>. Hasta 20 días de beneficio y secado.</li>
+      <li>Londoño, J. (2024). <a href="https://acuerdocafebosqueyclima.com/wp-content/uploads/2025/07/Informe-Costos-2024.pdf">Costos de producción de café 2024, Colombia</a>. Acuerdo Café, Bosque y Clima; 1.283 fincas, no representativo del país. Costo de beneficio por tamaño de finca.</li>
       <li>Rodríguez, N. y Zambrano, D. (2010). Los subproductos del café: fuente de energía renovable. <a href="https://biblioteca.cenicafe.org/bitstream/10778/351/1/avt0393.pdf">Avances Técnicos Cenicafé 393</a>. Becolsub y subproductos.</li>
       <li>Zambrano, D. e Isaza, J. (1998). Balance de materia de los subproductos del proceso tradicional de beneficio húmedo del café. <a href="https://www.cenicafe.org/es/publications/arc049%2804%29279-289.pdf">Cenicafé 49(4)</a>. DQO y materia seca.</li>
       <li>Ramírez, C., Oliveros, C. y Sanz, J. (2015). Manejo de lixiviados y aguas de lavado en el beneficio húmedo del café. <a href="https://www.cenicafe.org/es/publications/5.Manejo.pdf">Cenicafé 66(1)</a>. Lixiviados.</li>
@@ -462,7 +463,7 @@ const DEF=[
  {g:'c',id:'k',sym:'k',l:'Costo por km recorrido',min:0,max:5000,step:100,v:1500,u:'$',st:'ej',lo:800,hi:2500},
  {g:'c',id:'cf',sym:'c_f',l:'Costo fijo por viaje: cargue y tiempo',min:0,max:50000,step:1000,v:10000,u:'$',st:'ej',lo:0,hi:25000,n:'Incluye el tiempo del viaje. Sin la compra del vehículo.'},
  {g:'c',id:'b',sym:'b',l:'Biofertilizante que vuelve a la finca',min:0,max:80000,step:1000,v:0,u:'$',st:'no',lo:0,hi:30000},
- {g:'f',id:'Cb',sym:'C_b',l:'Costo de beneficiar y secar una carga',min:0,max:400000,step:5000,v:100000,u:'$',st:'ej',lo:50000,hi:200000,n:'Costo variable: jornales, agua y energía. Sin la inversión en equipos.'},
+ {g:'f',id:'Cb',sym:'C_b',l:'Costo de beneficiar y secar una carga',min:0,max:300000,step:1250,v:76250,u:'$',st:'ok',lo:60000,hi:117500,n:'Promedio 2024: COP 610 por kg de CPS; 480 en fincas de hasta 5 ha y 940 en las de más de 10 ha (Londoño 2024). Incluye fletes.'},
  {g:'f',id:'tb',sym:'t_b',l:'Días de beneficio y secado hasta vender',min:3,max:30,step:1,v:15,u:'días',st:'ej',lo:8,hi:20},
  {g:'f',id:'pll',sym:'p_ll',l:'Probabilidad de que la lluvia dañe el secado',min:0,max:1,step:0.05,v:0.3,u:'p',st:'ej',lo:0.1,hi:0.6},
  {g:'f',id:'dFR',sym:'ΔFR',l:'Puntos de factor que se pierden si llueve',min:0,max:10,step:0.5,v:3,u:'puntos',st:'ej',lo:1,hi:6},

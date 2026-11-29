@@ -6,7 +6,7 @@
 
 Trabajo en proceso. El árbol se resuelve hacia atrás para una carga de 125 kg de pergamino seco (611 kg de cereza) y despeja los umbrales donde cambia la decisión: el precio de la cereza, la distancia a la central, el costo de beneficio, la lluvia y la tasa de interés. La página incluye el balance de masa de la carga (beneficio tradicional y Becolsub) y las emisiones de la cuna a la tostadora.
 
-De los 25 valores del árbol, 3 tienen fuente, 1 es parcial, 12 son ejemplos y 9 no tienen dato público. Con los valores de ejemplo el árbol da una respuesta que vale solo para esos valores; lo útil son los umbrales.
+De los 25 valores del árbol, 4 tienen fuente, 1 es parcial, 11 son ejemplos y 9 no tienen dato público. El costo de beneficio viene del informe de costos de producción de 2024 del Acuerdo Café, Bosque y Clima. Con los valores de ejemplo el árbol da una respuesta que vale solo para esos valores; lo útil son los umbrales.
 
 ## Archivos
 
@@ -24,7 +24,7 @@ La página, el Excel y el script dan el mismo resultado. Si cambias uno, cambia 
 - **Un dato con fuente:** abre un issue con la plantilla *Aportar un dato*.
 - **Un error o una mejora:** abre un issue o un pull request. Ver [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Lo que más falta: el precio que paga la central por la cereza, su regla de precio (por muestra o uniforme), la reliquidación, el costo de beneficiar una carga en finca y el costo de producción por carga.
+Lo que más falta: el precio que paga la central por la cereza, su regla de precio (por muestra o uniforme), la reliquidación y el costo de producción por carga en la región de la central.
 
 ## Límites
 
