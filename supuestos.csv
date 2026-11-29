@@ -1,0 +1,26 @@
+id,simbolo,descripcion,valor_ejemplo,unidad,estado,fuente_o_nota,rango_bajo,rango_alto
+P94,P₉₄,"Precio de una carga de pergamino, factor 94",2590000,$,con fuente,"FNC, precio por factor del 24 dic 2025 (La República, 26 dic 2025)",2200000,3000000
+s,s,Cambio del precio por punto de factor,0.68,%,con fuente,"Pendiente de la tabla de precio por factor 88 a 100 del 24 dic 2025 (La República, 26 dic 2025)",0.4,1
+FRj,FR_j,Factor de tu café sin daño de secado,92,factor,ejemplo,Campo y selección. Lo usan las dos ramas.,89,95
+i,i,Tu tasa de descuento anual,25,%,ejemplo,Lo que te cuesta el dinero o lo que dejas de ganar.,12,200
+pic,π_c,Precio de la cereza como % del pergamino,88,%,falta dato,Frente a P(FR) de la misma carga. No es público.,82,96
+FRbar,FR̄,Factor de rendimiento promedio de quienes le venden a la central,94,factor,falta dato,"Con precio uniforme, la central le paga a todos como si su café tuviera este factor. Con pago por muestra no se usa.",92,96
+R,R,"Reliquidación de fin de año, si la hay",5,% de P₉₄,falta dato,,0,10
+rho,ρ,Probabilidad de que haya reliquidación,0.5,p,falta dato,,0,1
+tR,t_R,Días hasta la reliquidación,180,días,falta dato,,90,300
+d,d,Distancia de la finca a la central,10,km,ejemplo,,3,20
+Q,Q,Kg de cereza por viaje,200,kg,ejemplo,"Lo que se recoge en el día, hasta lo que cabe en el vehículo.",80,400
+k,k,Costo por km recorrido,1500,$,ejemplo,,800,2500
+cf,c_f,Costo fijo por viaje: cargue y tiempo,10000,$,ejemplo,Incluye el tiempo del viaje. Sin la compra del vehículo.,0,25000
+b,b,Biofertilizante que vuelve a la finca,0,$,falta dato,,0,30000
+Cb,C_b,Costo de beneficiar y secar una carga,100000,$,ejemplo,"Costo variable: jornales, agua y energía. Sin la inversión en equipos.",50000,200000
+tb,t_b,Días de beneficio y secado hasta vender,15,días,ejemplo,,8,20
+pll,p_ll,Probabilidad de que la lluvia dañe el secado,0.3,p,ejemplo,,0.1,0.6
+dFR,ΔFR,Puntos de factor que se pierden si llueve,3,puntos,ejemplo,,1,6
+vN,v_N,Valor de la pulpa como abono,25000,$,parcial,"Nutrientes de la pulpa: Sadeghian et al. 2006, Cenicafé 57(4); el precio no tiene fuente",0,50000
+T,T,Días que guarda antes de vender,30,días,ejemplo,,15,60
+u,u,Probabilidad de que el precio suba,0.5,p,falta dato,,0.3,0.7
+sig,σ,Cuánto sube o baja el precio,6,%,falta dato,,2,12
+cs,c_s,Costo de guardar una carga,5000,$,ejemplo,,0,15000
+regla,◆,Regla de precio de la central: muestra o uniforme,muestra,texto,falta dato,"CERPER-2 (Cenicafé AT 481) permite pagar por muestra; no se sabe qué hace la central de Gigante",muestra,uniforme
+Mc,M_c,Kg de cereza por carga de 125 kg de pergamino seco,611.25,kg,con fuente,"Cenicafé AT 370: relación cereza:pergamino 4,89",,

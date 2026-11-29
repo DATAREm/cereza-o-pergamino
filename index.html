@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Árbol de decisión de una carga de café: vender cereza a la central o beneficiar y vender pergamino. Trabajo en proceso de Emilio José Bonnet.">
+<title>Árbol de la carga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: pregunta arriba; barra fija con la decisión; árbol resuelto a la derecha y supuestos a la izquierda; umbrales y tornado debajo del árbol; fórmulas, lectura y fuentes al final.
+   Misma familia visual que "Cereza o pergamino": rojo cereza = central, ámbar pergamino = finca. */
+:root{
+  --bg:#ffffff;--ink:#22170f;--mute:#6b5d52;--rule:#e6ddd4;--soft:#faf6f1;
+  --cen:#b3192e;--fin:#9a6e2a;--open:#fdf0d8;--cut:#b9aca1;
+  --f-d:"Libre Franklin",system-ui,sans-serif;--f-t:"Source Sans 3",system-ui,sans-serif;
+  --zf:#e3efdc;--zc:#f8e1e3;--zt:#ececec;--zr:#efe3d3;--pulpa:#c0283c;--muc:#e3a91c;--agua:#2f7fc4;--cisco:#9a6e2a;--pas:#6f6259;--gas:#b7aca3;--spine:#3a271a;
+  --d-prod:#a85f26;--d-apro:#2f9e6a;--d-res:#e0662f;--d-perd:#3f7fb5;--e1:#2a78d6;--e2:#eb6834;--e3:#1baf7a;--e4:#eda100;--e5:#e87ba4;--e6:#008300;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17110d;--ink:#f1e9e1;--mute:#b3a69a;--rule:#3a2e26;--soft:#211913;
+  --cen:#ef5a68;--fin:#d09a45;--open:#2e2313;--cut:#5d5148;color-scheme:dark;
+  --zf:#1d2a1a;--zc:#33181b;--zt:#26221f;--zr:#2e2318;--pulpa:#e0485a;--muc:#c9901a;--agua:#4a9be0;--cisco:#b08236;--pas:#a1958b;--gas:#6c625b;--spine:#d9c9b8;
+  --d-prod:#b56a30;--d-apro:#2c9a66;--d-res:#d95926;--d-perd:#3987e5;--e1:#3987e5;--e2:#d95926;--e3:#199e70;--e4:#c98500;--e5:#d55181;--e6:#3aa655}}
+:root[data-theme="dark"]{
+  --bg:#17110d;--ink:#f1e9e1;--mute:#b3a69a;--rule:#3a2e26;--soft:#211913;
+  --cen:#ef5a68;--fin:#d09a45;--open:#2e2313;--cut:#5d5148;color-scheme:dark;
+  --zf:#1d2a1a;--zc:#33181b;--zt:#26221f;--zr:#2e2318;--pulpa:#e0485a;--muc:#c9901a;--agua:#4a9be0;--cisco:#b08236;--pas:#a1958b;--gas:#6c625b;--spine:#d9c9b8;
+  --d-prod:#b56a30;--d-apro:#2c9a66;--d-res:#d95926;--d-perd:#3987e5;--e1:#3987e5;--e2:#d95926;--e3:#199e70;--e4:#c98500;--e5:#d55181;--e6:#3aa655}
+/* balance de masa */
+.mhead{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;margin-top:20px}
+.cross{margin:0;font-size:18px}
+.cross b{font:800 clamp(24px,3vw,34px)/1 var(--f-d);color:var(--cen);white-space:nowrap}
+.fig{position:relative;min-width:980px;height:540px;margin-top:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;fill:var(--ink);font:15px var(--f-t)}
+.fig text.b{font-weight:600}
+.fig path.pe{cursor:default}
+.fig path.pe:hover{fill-opacity:.8}
+.dot{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+/* tortas */
+.pies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:16px}
+.pie{border:1px solid var(--rule);border-radius:8px;padding:16px;display:grid;gap:10px;align-content:start;background:var(--bg)}
+.pie h3{margin:0}
+.pie svg{max-width:240px;width:100%;margin:0 auto;display:block}
+.pie text{fill:var(--ink);font-family:var(--f-t)}
+.pie text.mu{fill:var(--mute)}
+.pie path.sl{cursor:pointer;stroke:var(--bg);stroke-width:2;transition:opacity .15s}
+.lg{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:14.5px}
+.lg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 8px;align-items:baseline;padding:3px 4px;border-radius:4px;cursor:pointer;margin:0;transition:opacity .15s}
+.lg i{width:12px;height:12px;border-radius:3px;align-self:center}
+.lg .v{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.pie.dim path.sl:not(.on){opacity:.2}
+.pie.dim li:not(.on){opacity:.4}
+.foot{font-size:13px;color:var(--mute);margin:0}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:14px}
+.dlc{display:flex;flex-direction:column;gap:4px;border:2px solid var(--ink);border-radius:6px;padding:12px 14px;color:var(--ink);text-decoration:none;min-height:44px}
+.dlc b{font:700 17px var(--f-d)}
+.dlc span{font-size:14.5px;color:var(--mute)}
+.dlc:hover{background:var(--soft)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--f-t);overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3{font-family:var(--f-d);letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px);font-weight:800;max-width:24ch}
+h2{font-size:clamp(23px,2.8vw,30px);font-weight:800;margin-bottom:8px}
+h3{font-size:18px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 10px}
+a{color:var(--cen)}
+.band{padding-block:clamp(26px,4vw,52px);padding-left:max(16px,env(safe-area-inset-left,0px),4vw);padding-right:max(16px,env(safe-area-inset-right,0px),4vw)}
+.wrap{max-width:1320px;margin:0 auto}
+.lead{font-size:19px;max-width:68ch;margin-top:14px}
+.draft{display:inline-block;font-size:14px;color:var(--mute);border:1px solid var(--rule);border-radius:4px;padding:2px 8px;margin-bottom:14px}
+.chip{display:inline-block;font-size:12.5px;font-weight:600;white-space:nowrap;padding:1px 8px;border-radius:10px;line-height:1.5}
+.c-ok{background:var(--ink);color:var(--bg)}
+.c-part{border:1px solid var(--ink)}
+.c-ej{background:var(--rule);color:var(--ink)}
+.c-no{border:1px dashed var(--cen);color:var(--cen)}
+.inv{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:18px;font-size:15px;color:var(--mute);align-items:center}
+
+/* barra fija */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);border-block:2px solid var(--ink);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px),4vw);padding-right:max(16px,env(safe-area-inset-right,0px),4vw)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:baseline}
+.verdict{font:800 clamp(18px,2.2vw,24px)/1.15 var(--f-d)}
+.verdict b{color:var(--v)}
+.bar .nums{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bar .nums strong{color:var(--ink);font-weight:700}
+.bar .tag{font-size:13px;color:var(--mute);margin-left:auto}
+@media (max-width:640px){.bar{padding-block:7px}.verdict{font-size:15.5px}.bar .nums{font-size:13px;gap:2px 10px}.bar .tag{display:none}}
+
+/* resolver */
+.solve{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);grid-template-areas:"ctl main";gap:34px;align-items:start}
+.main{grid-area:main}
+.ctl{grid-area:ctl;position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px);max-height:calc(100vh - 90px);overflow:auto;padding-right:6px}
+@media (max-width:980px){.solve{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "ctl"}.ctl{position:static;max-height:none;overflow:visible;padding-right:0}}
+fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 18px;padding:10px 0 0}
+legend{font:700 16px var(--f-d);padding:0 8px 0 0}
+legend small{font:400 13px var(--f-t);color:var(--mute);display:block}
+.in{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.in label{font-size:14.5px;line-height:1.3}
+.in label i{font-style:normal;font-family:var(--f-d);font-weight:700;font-size:13px;color:var(--mute);margin-left:4px}
+.in output{font:700 14.5px var(--f-t);font-variant-numeric:tabular-nums;text-align:right}
+.in .meta{grid-column:1/-1;display:flex;gap:8px;align-items:baseline;font-size:12.5px;color:var(--mute);line-height:1.35}
+.in input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ink);margin:4px 0 0;height:26px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.seg button{font:600 14.5px var(--f-t);padding:8px 12px;min-height:40px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--cen);outline-offset:2px}
+.reset{font:600 14.5px var(--f-t);border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:6px;padding:8px 14px;min-height:40px;cursor:pointer;margin-bottom:12px}
+
+.scroll{overflow-x:auto}
+.tree svg{display:block;width:100%;min-width:900px;height:auto}
+.tree text{fill:var(--ink);font:14px var(--f-t);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.tree text.b{font-weight:700}
+.tree text.m{fill:var(--mute);font-size:13px}
+.tree text.v{font:700 14.5px var(--f-t);font-variant-numeric:tabular-nums}
+.tree text.cutv{fill:var(--mute);font-weight:400}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend span{white-space:nowrap}
+.steps{margin:16px 0 0;padding:14px 16px;background:var(--soft);border:1px solid var(--rule);border-radius:6px;font-size:15.5px}
+.steps ol{margin:4px 0 0;padding-left:20px}
+.steps li{margin:4px 0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.thr{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.th{border-top:3px solid var(--ink);padding-top:8px;display:flex;flex-direction:column;gap:4px}
+.th h3{font-size:15.5px;margin:0}
+.th .big{font:800 clamp(22px,2.4vw,28px)/1.1 var(--f-d);font-variant-numeric:tabular-nums}
+.th p{font-size:14.5px;margin:0}
+.th code{font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--mute);white-space:normal}
+
+.tor{margin-top:14px}
+.trow{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) minmax(7.5em,max-content);gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule);font-size:14.5px}
+.track{position:relative;height:22px}
+.track .z{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.track .base{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--mute)}
+.track .seg2{position:absolute;top:4px;height:14px;border-radius:2px}
+.trow .rng{font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--mute);text-align:right;white-space:nowrap}
+.trow .flip{color:var(--cen);font-weight:600}
+.axis{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) minmax(7.5em,max-content);gap:10px;font-size:13px;color:var(--mute);margin-top:6px}
+.axis div{display:flex;justify-content:space-between}
+@media (max-width:640px){.trow,.axis{grid-template-columns:minmax(0,1fr) max-content}.trow .track,.axis div{grid-column:1/-1;grid-row:2}.axis>span{display:none}}
+
+pre.fx{font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;overflow-x:auto;margin:10px 0 16px;white-space:pre}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
+@media (max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.find{display:grid;gap:14px;margin-top:12px}
+.find article{border-left:3px solid var(--ink);padding:2px 0 2px 14px}
+.find h3{font-size:17px}
+.find p{font-size:16px;margin:0}
+.q{background:var(--open);border-radius:4px;padding:10px 12px;margin-top:8px;font-size:15.5px}
+ul,ol{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.srcs li{font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:10px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule)}
+th{font-family:var(--f-d);font-size:13.5px;border-bottom:2px solid var(--ink)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.cutrow td{color:var(--mute)}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:600;font-size:15.5px}
+.cap{font-size:14px;color:var(--mute);margin-top:8px}
+@media (prefers-reduced-motion:no-preference){.track .seg2,.track .base{transition:left .2s,width .2s}}
+</style>
+</head>
+<body>
+
+
+<header class="band">
+<div class="wrap">
+  <span class="draft">Trabajo en proceso · noviembre de 2026</span>
+  <h1>¿Cuándo le conviene a un caficultor vender cereza a la central en vez de beneficiar y vender pergamino?</h1>
+  <p class="lead">Un árbol de decisión para una carga de 125 kg de pergamino seco, es decir 611 kg de cereza, resuelto hacia atrás: en cada nodo de azar se toma el valor esperado y en cada decisión se queda la mejor rama. Con los valores de ejemplo el árbol da una respuesta que vale solo para esos valores. Lo que sirve para cualquier finca son los umbrales: el precio, la distancia, el costo y la tasa a partir de los cuales cambia la decisión. El árbol toma como dada la infraestructura de cada actor: no incluye las inversiones en maquinaria ni en tiempo (ver límites del sistema).</p>
+  <div class="inv" id="inv"></div>
+</div>
+</header>
+
+<section class="band" id="masa" style="padding-top:0">
+<div class="wrap">
+  <h2>El balance de masa de una carga</h2>
+  <p style="max-width:72ch;font-size:16px">Antes de decidir, lo que se mueve. Cambia el modelo y mira dónde queda cada subproducto y cuánta masa cruza la frontera de la finca.</p>
+  <div class="mhead">
+    <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center"><div class="seg" role="group" aria-label="Modelo"><button type="button" id="m-central" aria-pressed="true">Vende cereza (central)</button><button type="button" id="m-finca" aria-pressed="false">Vende pergamino (finca)</button></div><span style="font-size:15px;font-weight:600">Beneficio</span><div class="seg" role="group" aria-label="Manejo del mucílago"><button type="button" data-proc="trad" aria-pressed="true">Tradicional</button><button type="button" data-proc="eco" aria-pressed="false">Becolsub</button></div></div>
+    <p class="cross">Cruzan la frontera de la finca: <b id="crossv">611 kg</b> <span id="crossn">de cereza, todos los días de recolección</span></p>
+  </div>
+  <div class="scroll"><div class="fig" id="sk" role="img" aria-label="Balance de masa de una carga, de 611 kg de cereza a 77 kg de café tostado, con el lugar donde ocurre cada etapa"><svg></svg></div></div>
+  <p class="cap">Una carga de 125 kg de pergamino seco, de cereza a tostado. La masa es la misma con beneficio tradicional o con Becolsub; cambia el destino del mucílago: las aguas mieles o la pulpa. Factores de Cenicafé (AT 370) para cereza sin seleccionar; trilla con rendimiento de 95,99; tueste medio con 15 % de pérdida. En los dos modelos el pergamino seco sale de la finca o de la central hacia un comercializador o trillador, que lo compra, lo trilla y lo selecciona. En el teléfono, desliza el diagrama.</p>
+  <div class="scroll"><table><thead><tr><th>Flujo</th><th class="r">kg por carga</th><th>Vende pergamino: queda en</th><th>Vende cereza: queda en</th></tr></thead><tbody id="where"></tbody></table></div>
+</div>
+</section>
+
+<div class="bar" aria-live="polite">
+  <div class="wrap">
+    <div class="verdict" id="verdict"></div>
+    <div class="nums" id="nums"></div>
+    <span class="tag">Trabajo en proceso · valores de ejemplo, no datos de una finca</span>
+  </div>
+</div>
+
+<section class="band" id="resolver">
+<div class="wrap solve">
+  <div class="main">
+    <h2>El árbol resuelto</h2>
+    <p style="max-width:70ch;font-size:16px">Mueve cualquier supuesto y el árbol se vuelve a resolver. La rama que gana va en color; las que se descartan en una decisión llevan dos rayas.</p>
+    <div class="scroll tree"><svg id="tree" role="img" viewBox="0 0 980 600" aria-label="Árbol de decisión resuelto"></svg></div>
+    <div class="legend">
+      <span>■ decisión del caficultor</span><span>● azar</span><span>◆ condición fijada por la central y la geografía</span><span>◀ resultado, en pesos de hoy por carga</span><span>VE = valor esperado</span>
+    </div>
+    <div class="steps" id="steps"></div>
+    <details>
+      <summary>Ver los ocho resultados como tabla</summary>
+      <div class="scroll"><table id="leaves"></table></div>
+    </details>
+
+    <h2 style="margin-top:38px">Los umbrales: dónde cambia la decisión</h2>
+    <p style="max-width:72ch;font-size:16px">Cada tarjeta despeja una variable de la igualdad VE<sub>central</sub> = VE<sub>finca</sub>, dejando las demás como están. El primer umbral responde la pregunta que falta en las cifras públicas: cuánto tendría que pagar la central para que vender cereza no sea perder. Leído desde la central, π_c* es el precio mínimo al que esta finca no pierde vendiéndole cereza; para fijar un precio haría falta conocer cómo se reparte π_c* entre sus proveedores.</p>
+    <div class="thr" id="thr"></div>
+
+    <h2 style="margin-top:38px">Qué variables deciden</h2>
+    <p style="max-width:72ch;font-size:16px">Cada barra muestra cuánto cambia la diferencia entre las dos ramas cuando una variable recorre su rango y las demás se quedan quietas. Las que cruzan la línea de cero pueden cambiar la decisión por sí solas. Los rangos también son de ejemplo.</p>
+    <div class="axis"><span></span><div><span>← conviene beneficiar</span><span>conviene la central →</span></div><span></span></div>
+    <div class="tor" id="tor"></div>
+  </div>
+
+  <aside class="ctl" aria-label="Supuestos">
+    <button class="reset" id="reset" type="button">Volver a los valores de ejemplo</button>
+    <div id="inputs"></div>
+  </aside>
+</div>
+</section>
+
+<section class="band" style="background:var(--soft);border-block:1px solid var(--rule)">
+<div class="wrap cols">
+  <div>
+    <h2>Las fórmulas del árbol</h2>
+    <p style="font-size:16px">Todo en pesos de hoy por carga. Los símbolos son los mismos de los supuestos.</p>
+<pre class="fx">Precio de una carga según su factor
+  P(FR) = P₉₄ · [1 − s · (FR − 94)]
+Descuento por esperar t días
+  δ(t)  = (1 + i)^(−t/365)
+
+Rama central (vender cereza)
+  FR_A  = FR_j si paga por muestra; FR̄ si paga uniforme
+  P_A   = π_c · P(FR_A)
+  n_v   = ⌈611 / Q⌉
+  C_t   = n_v · (c_f + 2 · k · d)
+  VE_A  = P_A − C_t + b + ρ · R · P₉₄ · δ(t_R)
+
+Rama finca (beneficiar)
+  V_ya(FR) = P(FR) · δ(t_b) + v_N − C_b
+  V_g(FR)  = P(FR) · [1 + (2u − 1) · σ] · δ(t_b + T)
+             + v_N − C_b − c_s
+  D(FR)    = máx[ V_ya(FR), V_g(FR) ]
+  VE_B     = (1 − p_ll) · D(FR_j) + p_ll · D(FR_j + ΔFR)
+
+Decisión: central si VE_A > VE_B</pre>
+  </div>
+  <div>
+    <h2>Los umbrales, despejados</h2>
+    <p style="font-size:16px">Se obtienen igualando VE<sub>A</sub> y VE<sub>B</sub>. La tasa i* no tiene forma cerrada y se busca numéricamente entre 0 y 1.000 % anual.</p>
+<pre class="fx">Precio mínimo de la cereza
+  π_c* = [VE_B + C_t − b − ρ·R·P₉₄·δ(t_R)] / P(FR_A)
+
+Distancia máxima a la central
+  d*   = { [P_A + b + ρ·R·P₉₄·δ(t_R) − VE_B] / n_v − c_f } / 2k
+
+Costo de beneficio que hace preferir la central
+  C_b* = C_b + VE_B − VE_A
+
+Probabilidad de lluvia que hace preferir la central
+  p_ll* = [D(FR_j) − VE_A] / [D(FR_j) − D(FR_j + ΔFR)]
+
+Lo que cede un buen caficultor con precio uniforme
+  S    = π_c · P₉₄ · s · (FR̄ − FR_j)
+
+Alza promedio necesaria para que guardar pague
+  g*   = [1 + c_s / (P(FR)·δ(t_b))] / δ(T) − 1
+  se compara con (2u − 1) · σ</pre>
+  </div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Lo que el árbol dice sin importar los valores</h2>
+  <p style="max-width:70ch;font-size:16px">Estas lecturas salen de la forma de las fórmulas y se sostienen con cualquier número. Las preguntas en amarillo son vacíos del análisis.</p>
+  <div class="find">
+    <article>
+      <h3>Guardar pergamino es una apuesta a que el precio sube, y la volatilidad sola no la paga</h3>
+      <p>Si subir y bajar son igual de probables (u = 0,5), el valor esperado de guardar es el precio de hoy menos el costo de guardar y de financiarse: siempre pierde. Esperar solo paga si el alza promedio supera g*. En este árbol neutral al riesgo, la opción de esperar que la central le quita al caficultor vale lo que vale su pronóstico del precio.</p>
+      <div class="q"><b>Pregunta abierta:</b> ¿la cosecha de Huila tiene un patrón de precio interno, un alza típica después del pico de cosecha, que le dé a u un valor distinto de 0,5?</div>
+    </article>
+    <article>
+      <h3>La misma liquidez que favorece a la central castiga su reliquidación</h3>
+      <p>Un caficultor con tasa i alta valora mucho el pago el día de entrega, pero por la misma razón descuenta fuerte lo que llega a fin de año: δ(t_R) cae con i. Por eso la tasa a partir de la cual conviene la central depende de qué parte del valor llega hoy y qué parte en la reliquidación.</p>
+      <div class="q"><b>Pregunta abierta:</b> ¿qué fracción del valor de la cereza paga la central el día de entrega y qué fracción queda para la reliquidación?</div>
+    </article>
+    <article>
+      <h3>El transporte depende de cuánto se recoge en el día, no solo de la distancia</h3>
+      <p>Los viajes por carga son ⌈611 / Q⌉, y Q es lo que la finca recoge en un día. Una finca que recoge 60 kg diarios hace diez viajes por carga; una que recoge 300 kg, tres. A igual distancia, el pequeño productor paga más transporte por carga.</p>
+      <div class="q"><b>Pregunta abierta:</b> ¿la central tiene rutas o puntos de acopio que conviertan ese costo por viaje en un costo por kilo?</div>
+    </article>
+    <article>
+      <h3>Con precio uniforme, el mejor caficultor le paga al promedio</h3>
+      <p>Si la central paga igual a todos, quien tiene un factor mejor que el promedio cede S = π_c · P₉₄ · s · (FR̄ − FR_j) por carga, y quien tiene uno peor lo recibe. Con pago por muestra (CERPER-2), S es cero y la señal de calidad sobrevive.</p>
+      <div class="q"><b>Pregunta abierta:</b> ¿Gigante paga por muestra individual o a precio uniforme?</div>
+    </article>
+    <article>
+      <h3>El riesgo de lluvia vale p_ll · P₉₄ · s · ΔFR si solo cuesta factor</h3>
+      <p>Medido en puntos de factor, el riesgo que la central absorbe en el secado es pequeño, porque cada punto mueve el precio menos del 1 %. Pesa más si la lluvia trae moho o rechazo, que este árbol no modela.</p>
+    </article>
+    <article>
+      <h3>El precio que no es público se vuelve un umbral que sí se puede comparar</h3>
+      <p>El árbol no necesita conocer el precio de la central para ser útil: π_c* dice cuánto tendría que pagar por la cereza de una carga, en pesos por kilo, para empatar con beneficiar. Cuando la central publique su precio, la comparación es directa.</p>
+    </article>
+  </div>
+</div>
+</section>
+
+<section class="band" id="limites" style="border-top:1px solid var(--rule)">
+<div class="wrap">
+  <h2>Límites del sistema: sin inversiones de tiempo ni de maquinaria, y sin externalidades</h2>
+  <p style="max-width:72ch">El árbol decide qué hacer con una carga usando la infraestructura que cada actor ya tiene. Solo compara costos que cambian con cada carga. Lo que cada actor invirtió, o tendría que invertir, en máquinas, instalaciones y tiempo queda fuera del sistema.</p>
+  <div class="scroll"><table>
+   <thead><tr><th>Actor</th><th>Dentro del árbol: costo por carga</th><th>Fuera: inversión en maquinaria</th><th>Fuera: inversión de tiempo</th></tr></thead>
+   <tbody>
+   <tr><td><b>Productor que beneficia</b></td><td>Jornales, agua y energía de beneficio y secado (C_b); pulpa como abono (v_N); costo de guardar (c_s)</td><td>Despulpadora, tanques, secador o marquesina, bodega, y su reposición</td><td>Supervisión del secado y administración de la venta</td></tr>
+   <tr><td><b>Productor que vende cereza</b></td><td>Costo por viaje y por km (c_f, k)</td><td>Vehículo propio o contratado por toda la cosecha</td><td>Horas de viaje diario en la cosecha, más allá de lo que incluye c_f</td></tr>
+   <tr><td><b>Central de beneficio</b></td><td>Precio que paga (π_c), regla de precio y reliquidación</td><td>Planta, equipos de beneficio y secado, tratamiento de aguas mieles</td><td>Recepción y muestreo de cada entrega; capital de trabajo para pagar el día de entrega</td></tr>
+   </tbody></table></div>
+  <div class="find" style="margin-top:22px">
+   <article><h3>Con beneficiadero propio, esa inversión no pesa en la decisión de esta carga</h3><p>Lo invertido ya está gastado y es igual en las dos ramas. Por eso el árbol lo deja fuera, y su respuesta vale para una finca con equipos que funcionan.</p></article>
+   <article><h3>Si hay que comprar o reponer equipos, el árbol se queda corto</h3><p>Vender cereza le evita esa inversión al productor. Esa decisión mira varios años y pide otro modelo: vida útil de los equipos, valor presente de la inversión y lo que vale la maquinaria instalada si deja de usarse.</p></article>
+   <article><h3>Este árbol no sirve para elegir entre tecnologías</h3><p>Responde una pregunta operativa: qué hacer con una carga esta cosecha. Comparar beneficio en finca, beneficio ecológico y central exige sumar las inversiones de tiempo y maquinaria de cada actor en el mismo horizonte.</p></article>
+   <article><h3>El precio de la central tiene que recuperar inversiones que el árbol no ve</h3><p>π_c cubre la planta, la operación y el capital de trabajo de la central. Un precio cerca del umbral π_c* puede no cubrirlos. Ese costo solo lo tiene la central.</p></article>
+  </div>
+  <h3 style="margin-top:30px;font-size:21px">También fuera: la contaminación que no paga nadie</h3>
+  <p style="max-width:72ch">Las aguas mieles y la pulpa que se vierten o se descomponen en las fincas contaminan el agua y el suelo de forma difusa, y emiten metano y óxido nitroso. Nadie paga ese costo, así que no es un costo que la central le evite al productor. Es una externalidad que cae sobre quienes usan el agua aguas abajo, y por eso no aparece en ninguna rama del árbol, que mide el valor privado de la decisión.</p>
+  <p style="max-width:72ch">La central no elimina esa contaminación: la cambia de lugar. Pasa de muchas fuentes difusas a una fuente puntual, que se puede medir, tratar y cobrar. Si se le pusiera precio, entraría así:</p>
+<pre class="fx">Externalidad por carga en cada rama
+  E_r = Σ_k  m_k,r · c_k
+  m_k,r : masa del contaminante k que sale sin tratar en la rama r
+          (DQO de aguas mieles, pulpa sin compostar, CH₄, N₂O)
+  c_k   : costo social por unidad de k (sin precio de mercado)
+
+Valor social de cada rama
+  VS_A = VE_A − E_A
+  VS_B = VE_B − E_B</pre>
+  <div class="q" style="max-width:72ch"><b>Preguntas abiertas:</b> en Colombia existen el permiso de vertimientos y la tasa retributiva. ¿Se aplican en la práctica a las fincas cafeteras pequeñas? ¿Qué fracción de lo que recibe trata la central, y quién paga ese tratamiento dentro de π_c?</div>
+</div>
+</section>
+
+<section class="band" id="tortas" style="border-top:1px solid var(--rule)">
+<div class="wrap">
+  <h2>Cuánto se aprovecha y cuánto se emite por carga</h2>
+  <p style="max-width:72ch;font-size:16px">La misma carga, vista como destino de la masa y como emisiones de la cuna a la tostadora. Pasa el cursor o toca una porción o un renglón.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px"><span style="font-size:15px;font-weight:600">Beneficio</span><div class="seg" role="group" aria-label="Manejo del mucílago"><button type="button" data-proc="trad" aria-pressed="true">Tradicional</button><button type="button" data-proc="eco" aria-pressed="false">Becolsub</button></div></div>
+  <p id="becins" style="max-width:72ch;font-size:16px;margin-top:12px"></p>
+  <div class="pies">
+    <div class="pie" id="pm"><h3>Destino de la masa de cereza</h3><div class="slot"></div><ul class="lg"></ul><p class="foot" id="pmfoot"></p></div>
+    <div class="pie" id="pe"><h3>Emisiones por fuente</h3><div class="slot"></div><ul class="lg"></ul><p class="foot" id="pefoot"></p></div>
+  </div>
+  <p class="cap" style="max-width:72ch">Las emisiones de las aguas mieles son parte de la externalidad del apartado anterior, expresada en CO₂e. Si la central las trata, esa porción cambia de lugar y de tamaño, y no sabemos qué tecnología de beneficio usa la central de Gigante ni cuánto trata.</p>
+</div>
+</section>
+
+<section class="band" id="aporta" style="border-top:1px solid var(--rule)">
+<div class="wrap">
+  <h2>Descarga el modelo y aporta datos</h2>
+  <p style="max-width:72ch">Este árbol es un trabajo en proceso: 9 de sus 25 valores no tienen dato público y 12 son ejemplos. Si tienes uno de esos datos con su fuente, o encuentras un error, súmalo al repositorio.</p>
+  <div class="dl">
+    <a class="dlc" href="https://datarem.github.io/cereza-o-pergamino/modelo.xlsx" download><b>modelo.xlsx</b><span>El mismo árbol en Excel. Cambia las celdas azules de la hoja Supuestos.</span></a>
+    <a class="dlc" href="https://datarem.github.io/cereza-o-pergamino/modelo.py" download><b>modelo.py</b><span>El mismo modelo en Python, desde la línea de comandos. Incluye los umbrales.</span></a>
+    <a class="dlc" href="https://datarem.github.io/cereza-o-pergamino/supuestos.csv" download><b>supuestos.csv</b><span>Los 25 valores con su unidad, su estado y su fuente.</span></a>
+    <a class="dlc" href="https://github.com/DATAREm/cereza-o-pergamino"><b>Repositorio</b><span>Código de esta página, licencia y guía para aportar.</span></a>
+  </div>
+  <h3 style="margin-top:24px">Cómo aportar</h3>
+  <ul style="max-width:72ch">
+    <li><b>Un dato:</b> abre un <a href="https://github.com/DATAREm/cereza-o-pergamino/issues/new/choose">issue con la plantilla “Aportar un dato”</a>. Indica qué valor, de dónde sale, para qué región y año.</li>
+    <li><b>Un error o una mejora del modelo:</b> abre un issue o propón el cambio con un pull request sobre modelo.py, modelo.xlsx o la página. Los tres tienen que dar el mismo resultado.</li>
+    <li><b>Lo que más falta:</b> el precio que paga la central por la cereza, su regla de precio, cuánto paga en la reliquidación, el costo de beneficiar una carga en finca y el costo de producción por carga en Huila.</li>
+  </ul>
+</div>
+</section>
+
+<section class="band" style="background:var(--soft);border-top:1px solid var(--rule)">
+<div class="wrap cols">
+  <div>
+    <h2>Otros supuestos del árbol</h2>
+    <ul>
+      <li><b>Neutral al riesgo.</b> Compara valores esperados. Un caficultor con aversión al riesgo valora más la rama central, que tiene menos dispersión; la tabla de resultados muestra el peor caso de cada rama.</li>
+      <li><b>Una carga aislada.</b> No modela la capacidad de secado de la finca en el pico de cosecha, que es donde la central más alivia.</li>
+      <li><b>Masa fija.</b> 611 kg de cereza por carga (Cenicafé AT 370, cereza sin seleccionar). Una cereza mejor seleccionada rinde más pergamino por kilo.</li>
+      <li><b>Precio lineal en el factor.</b> La pendiente s sale de la tabla de un solo día.</li>
+      <li><b>Pagos.</b> La central paga el día de entrega, según la FNC; el beneficio se paga al empezar.</li>
+      <li><b>Fuera del árbol:</b> rechazo en recepción, descuentos por broca más allá del factor, emisiones del transporte, externalidades (ver límites del sistema) y el valor de los nutrientes que no vuelven.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Fuentes</h2>
+    <ol class="srcs">
+      <li>Montilla-Pérez, J. et al. (2008). Propiedades físicas y factores de conversión del café en el proceso de beneficio. <a href="https://biblioteca.cenicafe.org/jspui/bitstream/10778/358/1/avt0370.pdf">Avances Técnicos Cenicafé 370</a>. Masa por carga.</li>
+      <li>La República (26 dic 2025). <a href="https://www.larepublica.co/economia/como-se-ha-comportado-el-precio-del-cafe-en-diciembre-4297418">Cómo se ha comportado el precio del café en diciembre</a>. Precio por factor del 24 dic 2025: P₉₄ y s.</li>
+      <li>Cenicafé (2017). Calidad del café en cereza: método CERPER-2 para centrales de beneficio. <a href="https://publicaciones.cenicafe.org/index.php/avances_tecnicos/article/download/295/356/332">Avances Técnicos 481</a>. Pago por muestra.</li>
+      <li>Sadeghian, S., Mejía, B. y Arcila, J. (2006). Composición elemental de frutos de café y extracción de nutrientes por la cosecha. <a href="https://www.cenicafe.org/es/publications/arc057(04)251-261.pdf">Cenicafé 57(4): 251-261</a>. Nutrientes de la pulpa.</li>
+      <li>Portafolio (may 2026). <a href="https://www.portafolio.co/economia/agro/huila-pone-en-marcha-central-que-cambia-la-forma-de-procesar-cafe-en-colombia-494774">Huila pone en marcha central que cambia la forma de procesar café</a>. Pago inmediato.</li>
+      <li>Agronegocios (26 may 2026). <a href="https://www.agronegocios.co/agricultura/fedecafe-inaugura-planta-de-beneficio-del-cafe-para-reducir-los-tiempos-de-trabajo-4400742">Fedecafé inaugura planta de beneficio</a>. Hasta 20 días de beneficio y secado.</li>
+      <li>Rodríguez, N. y Zambrano, D. (2010). Los subproductos del café: fuente de energía renovable. <a href="https://biblioteca.cenicafe.org/bitstream/10778/351/1/avt0393.pdf">Avances Técnicos Cenicafé 393</a>. Becolsub y subproductos.</li>
+      <li>Zambrano, D. e Isaza, J. (1998). Balance de materia de los subproductos del proceso tradicional de beneficio húmedo del café. <a href="https://www.cenicafe.org/es/publications/arc049%2804%29279-289.pdf">Cenicafé 49(4)</a>. DQO y materia seca.</li>
+      <li>Ramírez, C., Oliveros, C. y Sanz, J. (2015). Manejo de lixiviados y aguas de lavado en el beneficio húmedo del café. <a href="https://www.cenicafe.org/es/publications/5.Manejo.pdf">Cenicafé 66(1)</a>. Lixiviados.</li>
+      <li>Clemen, R. T. y Reilly, T. (2014). <i>Making Hard Decisions with DecisionTools</i>, 3.ª ed. Cengage. Método: árbol de decisión, resolución hacia atrás y análisis de sensibilidad.</li>
+    </ol>
+  </div>
+</div>
+</section>
+
+<script>
+(function(){
+const MC=611.25;
+const ST={ok:['con fuente','c-ok'],part:['parcial','c-part'],ej:['ejemplo','c-ej'],no:['falta dato','c-no']};
+const DEF=[
+ {g:'m',id:'P94',sym:'P₉₄',l:'Precio de una carga de pergamino, factor 94',min:1500000,max:3500000,step:10000,v:2590000,u:'$',st:'ok',lo:2200000,hi:3000000,n:'FNC, 24 dic 2025. Cámbialo por el del día.'},
+ {g:'m',id:'s',sym:'s',l:'Cambio del precio por punto de factor',min:0,max:1.5,step:0.01,v:0.68,u:'%',st:'ok',lo:0.4,hi:1.0,n:'Pendiente de la tabla 88 a 100 del mismo día.'},
+ {g:'m',id:'FRj',sym:'FR_j',l:'Factor de tu café sin daño de secado',min:86,max:100,step:0.5,v:92,u:'',st:'ej',lo:89,hi:95,n:'Campo y selección. Lo usan las dos ramas.'},
+ {g:'m',id:'i',sym:'i',l:'Tu tasa de descuento anual',min:0,max:400,step:5,v:25,u:'%',st:'ej',lo:12,hi:200,n:'Lo que te cuesta el dinero o lo que dejas de ganar.'},
+ {g:'c',id:'pic',sym:'π_c',l:'Precio de la cereza como % del pergamino',min:70,max:105,step:0.5,v:88,u:'%',st:'no',lo:82,hi:96,n:'Frente a P(FR) de la misma carga. No es público.'},
+ {g:'c',id:'FRbar',sym:'FR̄',l:'Factor de rendimiento promedio de quienes le venden a la central',min:88,max:100,step:0.5,v:94,u:'',st:'no',lo:92,hi:96,n:'Con precio uniforme, la central le paga a todos como si su café tuviera este factor. Con pago por muestra no se usa.'},
+ {g:'c',id:'R',sym:'R',l:'Reliquidación de fin de año, si la hay',min:0,max:15,step:0.5,v:5,u:'% de P₉₄',st:'no',lo:0,hi:10},
+ {g:'c',id:'rho',sym:'ρ',l:'Probabilidad de que haya reliquidación',min:0,max:1,step:0.05,v:0.5,u:'p',st:'no',lo:0,hi:1},
+ {g:'c',id:'tR',sym:'t_R',l:'Días hasta la reliquidación',min:30,max:365,step:5,v:180,u:'días',st:'no',lo:90,hi:300},
+ {g:'c',id:'d',sym:'d',l:'Distancia de la finca a la central',min:0,max:40,step:0.5,v:10,u:'km',st:'ej',lo:3,hi:20},
+ {g:'c',id:'Q',sym:'Q',l:'Kg de cereza por viaje',min:30,max:1000,step:10,v:200,u:'kg',st:'ej',lo:80,hi:400,n:'Lo que se recoge en el día, hasta lo que cabe en el vehículo.'},
+ {g:'c',id:'k',sym:'k',l:'Costo por km recorrido',min:0,max:5000,step:100,v:1500,u:'$',st:'ej',lo:800,hi:2500},
+ {g:'c',id:'cf',sym:'c_f',l:'Costo fijo por viaje: cargue y tiempo',min:0,max:50000,step:1000,v:10000,u:'$',st:'ej',lo:0,hi:25000,n:'Incluye el tiempo del viaje. Sin la compra del vehículo.'},
+ {g:'c',id:'b',sym:'b',l:'Biofertilizante que vuelve a la finca',min:0,max:80000,step:1000,v:0,u:'$',st:'no',lo:0,hi:30000},
+ {g:'f',id:'Cb',sym:'C_b',l:'Costo de beneficiar y secar una carga',min:0,max:400000,step:5000,v:100000,u:'$',st:'ej',lo:50000,hi:200000,n:'Costo variable: jornales, agua y energía. Sin la inversión en equipos.'},
+ {g:'f',id:'tb',sym:'t_b',l:'Días de beneficio y secado hasta vender',min:3,max:30,step:1,v:15,u:'días',st:'ej',lo:8,hi:20},
+ {g:'f',id:'pll',sym:'p_ll',l:'Probabilidad de que la lluvia dañe el secado',min:0,max:1,step:0.05,v:0.3,u:'p',st:'ej',lo:0.1,hi:0.6},
+ {g:'f',id:'dFR',sym:'ΔFR',l:'Puntos de factor que se pierden si llueve',min:0,max:10,step:0.5,v:3,u:'puntos',st:'ej',lo:1,hi:6},
+ {g:'f',id:'vN',sym:'v_N',l:'Valor de la pulpa como abono',min:0,max:80000,step:1000,v:25000,u:'$',st:'part',lo:0,hi:50000,n:'Nutrientes con fuente (Sadeghian 2006); su precio, no.'},
+ {g:'w',id:'T',sym:'T',l:'Días que guarda antes de vender',min:7,max:120,step:1,v:30,u:'días',st:'ej',lo:15,hi:60},
+ {g:'w',id:'u',sym:'u',l:'Probabilidad de que el precio suba',min:0,max:1,step:0.05,v:0.5,u:'p',st:'no',lo:0.3,hi:0.7},
+ {g:'w',id:'sig',sym:'σ',l:'Cuánto sube o baja el precio',min:0,max:25,step:0.5,v:6,u:'%',st:'no',lo:2,hi:12},
+ {g:'w',id:'cs',sym:'c_s',l:'Costo de guardar una carga',min:0,max:60000,step:1000,v:5000,u:'$',st:'ej',lo:0,hi:15000}
+];
+const GR={m:['Mercado y dinero',''],c:['Rama central','Vender cereza'],f:['Rama finca','Beneficiar y secar'],w:['Si guarda el pergamino','Opción de esperar']};
+
+const g3=n=>{const r=Math.round(Math.abs(n));return (n<0&&r!==0?'−':'')+String(r).replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
+const mil=v=>(v<0&&Math.round(Math.abs(v)/1000)!==0?'−':'')+'$'+g3(Math.abs(v)/1000)+' mil';
+const smil=v=>(v>=0?'+':'−')+'$'+g3(Math.abs(v)/1000)+' mil';
+const dc=(v,d)=>v.toFixed(d).replace('.',',');
+const fmtIn=(D,v)=>{switch(D.u){case '$':return '$'+g3(v);case '%':return dc(v,D.step<0.1?2:(D.step<1?1:0))+' %';case '% de P₉₄':return dc(v,1)+' % de P₉₄';case 'p':return dc(v,2);case '':return dc(v,v%1?1:0);default:return g3(v)+' '+D.u}};
+
+let X={}, rule='muestra';
+const reset=()=>{DEF.forEach(D=>X[D.id]=D.v);rule='muestra'};
+reset();
+
+function model(x,rl){
+  const P=FR=>x.P94*(1-x.s/100*(FR-94));
+  const ii=x.i/100, dl=t=>Math.pow(1+ii,-t/365);
+  const FRA=rl==='muestra'?x.FRj:x.FRbar;
+  const PA=x.pic/100*P(FRA);
+  const nv=Math.ceil(MC/x.Q);
+  const Ct=nv*(x.cf+2*x.k*x.d);
+  const Rv=x.R/100*x.P94*dl(x.tR);
+  const A1=PA-Ct+x.b+Rv, A2=PA-Ct+x.b, EVA=PA-Ct+x.b+x.rho*Rv;
+  const sg=x.sig/100;
+  const br=FR=>{const p=P(FR);const now=p*dl(x.tb)+x.vN-x.Cb;
+    const up=p*(1+sg)*dl(x.tb+x.T)+x.vN-x.Cb-x.cs, dn=p*(1-sg)*dl(x.tb+x.T)+x.vN-x.Cb-x.cs;
+    const wait=x.u*up+(1-x.u)*dn;return {FR,p,now,up,dn,wait,D:Math.max(now,wait),w:wait>now}};
+  const B0=br(x.FRj), B1=br(x.FRj+x.dFR);
+  const EVB=(1-x.pll)*B0.D+x.pll*B1.D;
+  return {P,dl,FRA,PA,nv,Ct,Rv,A1,A2,EVA,B0,B1,EVB,delta:EVA-EVB};
+}
+
+/* ---------- controles ---------- */
+const inBox=document.getElementById('inputs');
+let html='';
+['m','c','f','w'].forEach(g=>{
+  html+=`<fieldset><legend>${GR[g][0]}${GR[g][1]?`<small>${GR[g][1]}</small>`:''}</legend>`;
+  if(g==='c') html+=`<div class="in" style="border-bottom:1px solid var(--rule)"><label>Regla de precio de la central <i>◆</i></label><span></span><div class="seg" role="group" aria-label="Regla de precio"><button type="button" id="r-muestra" aria-pressed="true">Por muestra</button><button type="button" id="r-uniforme" aria-pressed="false">Uniforme</button></div><div class="meta"><span class="chip c-no">falta dato</span><span>CERPER-2 permite pagar por muestra; no se sabe qué hace Gigante.</span></div></div>`;
+  DEF.filter(D=>D.g===g).forEach(D=>{
+    html+=`<div class="in"><label for="x-${D.id}">${D.l}<i>${D.sym}</i></label><output id="o-${D.id}" for="x-${D.id}"></output>
+      <input type="range" id="x-${D.id}" min="${D.min}" max="${D.max}" step="${D.step}" value="${D.v}">
+      <div class="meta"><span class="chip ${ST[D.st][1]}">${ST[D.st][0]}</span>${D.n?`<span>${D.n}</span>`:''}</div></div>`;
+  });
+  html+='</fieldset>';
+});
+inBox.innerHTML=html;
+const cnt={ok:1,part:0,ej:0,no:1};DEF.forEach(D=>cnt[D.st]++);
+document.getElementById('inv').innerHTML=`<span>De ${DEF.length+2} valores del árbol:</span>`+['ok','part','ej','no'].map(k=>`<span><span class="chip ${ST[k][1]}">${ST[k][0]}</span> ${cnt[k]}</span>`).join('')+`<span>(incluye la masa de 611 kg y la regla de precio)</span>`;
+
+DEF.forEach(D=>{const el=document.getElementById('x-'+D.id);el.addEventListener('input',()=>{X[D.id]=+el.value;render()})});
+const setRule=r=>{rule=r;document.getElementById('r-muestra').setAttribute('aria-pressed',r==='muestra');document.getElementById('r-uniforme').setAttribute('aria-pressed',r==='uniforme');render()};
+document.getElementById('r-muestra').addEventListener('click',()=>setRule('muestra'));
+document.getElementById('r-uniforme').addEventListener('click',()=>setRule('uniforme'));
+document.getElementById('reset').addEventListener('click',()=>{reset();DEF.forEach(D=>document.getElementById('x-'+D.id).value=D.v);setRule('muestra')});
+
+/* ---------- árbol ---------- */
+const svg=document.getElementById('tree');
+function drawTree(r){
+  const top=82,rh=50, Xn={root:26,n1:250,n2:490,n3:680,leaf:850};
+  const y={A1:top,A2:top+rh};
+  const b0=top+2*rh+52; y.B0n=b0;y.B0u=b0+rh;y.B0d=b0+2*rh;
+  const b1=b0+3*rh+28; y.B1n=b1;y.B1u=b1+rh;y.B1d=b1+2*rh;
+  const H=b1+2*rh+34;
+  const Arel={x:Xn.n2,y:(y.A1+y.A2)/2}, Acond={x:Xn.n1,y:Arel.y};
+  const B0g={x:Xn.n3,y:(y.B0u+y.B0d)/2}, B0dec={x:Xn.n2,y:(y.B0n+B0g.y)/2};
+  const B1g={x:Xn.n3,y:(y.B1u+y.B1d)/2}, B1dec={x:Xn.n2,y:(y.B1n+B1g.y)/2};
+  const Bll={x:Xn.n1,y:(B0dec.y+B1dec.y)/2};
+  const root={x:Xn.root,y:(Acond.y+Bll.y)/2};
+  const winA=r.delta>0;
+  const col=br=>br==='A'?'var(--cen)':'var(--fin)';
+  let o='';
+  const edge=(p,c,br,l1,l2,cut)=>{
+    const act=(br==='A')===winA && !cut;
+    const st=act?`stroke="${col(br)}" stroke-width="2.6"`:`stroke="var(--cut)" stroke-width="1.6"`;
+    const x1=p.x+9, xm=p.x+20, x2=c.x-(c.leaf?2:10);
+    o+=`<path d="M${x1},${p.y} H${xm} V${c.y} H${x2}" fill="none" ${st}/>`;
+    if(cut){const xc=x2-26;o+=`<path d="M${xc-4},${c.y-7} L${xc},${c.y+7} M${xc+3},${c.y-7} L${xc+7},${c.y+7}" stroke="var(--ink)" stroke-width="2" fill="none"/>`;}
+    o+=`<text x="${xm+8}" y="${c.y-(l2?24:8)}" class="b"${act?'':' style="fill:var(--mute)"'}>${l1}</text>`;
+    if(l2)o+=`<text x="${xm+8}" y="${c.y-8}" class="m">${l2}</text>`;
+  };
+  const sq=(n,c)=>o+=`<rect x="${n.x-9}" y="${n.y-9}" width="18" height="18" fill="${c}" rx="1"/>`;
+  const ci=(n,c)=>o+=`<circle cx="${n.x}" cy="${n.y}" r="8.5" fill="${c}"/>`;
+  const di=(n,c)=>o+=`<path d="M${n.x},${n.y-11} L${n.x+11},${n.y} L${n.x},${n.y+11} L${n.x-11},${n.y} Z" fill="${c}"/>`;
+  const leaf=(yy,v,act,t)=>{o+=`<path d="M${Xn.leaf+12},${yy-7} L${Xn.leaf},${yy} L${Xn.leaf+12},${yy+7} Z" fill="${act?'var(--ink)':'var(--cut)'}"/><text x="${Xn.leaf+18}" y="${yy+5}" class="v${act?'':' cutv'}">${mil(v)}<title>${t}</title></text>`};
+  const val=(n,v,c)=>o+=`<text x="${n.x-14}" y="${n.y+24}" text-anchor="end" class="v" style="fill:${c}">VE ${mil(v)}</text>`;
+  const L=yy=>({x:Xn.leaf,y:yy,leaf:true});
+  const pct=p=>dc(p,2);
+  const x=X;
+  // rama A
+  edge(root,Acond,'A','Vender cereza a la central','pago el día de entrega',!winA);
+  edge(Acond,Arel,'A',rule==='muestra'?`Precio por muestra · factor ${dc(x.FRj,x.FRj%1?1:0)}`:`Precio uniforme · factor ${dc(x.FRbar,x.FRbar%1?1:0)}`,`${mil(r.PA)} − transporte ${mil(r.Ct)}`,false);
+  edge(Arel,L(y.A1),'A',`Hay reliquidación · ${pct(x.rho)}`,`${smil(r.Rv)} hoy, por ${dc(x.R,1)} % a ${x.tR} días`,false);
+  edge(Arel,L(y.A2),'A',`No hay reliquidación · ${pct(1-x.rho)}`,'',false);
+  // rama B
+  edge(root,Bll,'B','Beneficiar y vender pergamino',`pago a los ${x.tb} días`,winA);
+  const Bblk=(dec,g,yn,yu,yd,B,l1)=>{
+    edge(Bll,dec,'B',l1,`factor ${dc(B.FR,B.FR%1?1:0)} · carga a ${mil(B.p)}`,false);
+    edge(dec,L(yn),'B','Vender al terminar el secado','',B.w);
+    edge(dec,g,'B',`Guardar ${x.T} días`,`costo ${mil(x.cs)}`,!B.w);
+    const ga=!B.w;
+    const ed=(c,lab)=>{const act=winA?false:ga;const st=act?`stroke="var(--fin)" stroke-width="2.6"`:`stroke="var(--cut)" stroke-width="1.6"`;
+      o+=`<path d="M${g.x+9},${g.y} H${g.x+20} V${c.y} H${c.x-2}" fill="none" ${st}/><text x="${g.x+28}" y="${c.y-8}" class="b"${act?'':' style="fill:var(--mute)"'}>${lab}</text>`};
+    ed(L(yu),`Sube ${dc(x.sig,1)} % · ${pct(x.u)}`);
+    ed(L(yd),`Baja ${dc(x.sig,1)} % · ${pct(1-x.u)}`);
+  };
+  Bblk(B0dec,B0g,y.B0n,y.B0u,y.B0d,r.B0,`No llueve en el secado · ${pct(1-x.pll)}`);
+  Bblk(B1dec,B1g,y.B1n,y.B1u,y.B1d,r.B1,`Llueve · ${pct(x.pll)}`);
+  // nodos
+  const aC=winA?'var(--cen)':'var(--cut)', bC=winA?'var(--cut)':'var(--fin)';
+  sq(root,'var(--ink)');
+  di(Acond,aC);ci(Arel,aC);
+  ci(Bll,bC);sq(B0dec,bC);sq(B1dec,bC);
+  ci(B0g,(!winA&&r.B0.w)?'var(--fin)':'var(--cut)');ci(B1g,(!winA&&r.B1.w)?'var(--fin)':'var(--cut)');
+  val(Acond,r.EVA,winA?'var(--cen)':'var(--mute)');
+  val(Bll,r.EVB,winA?'var(--mute)':'var(--fin)');
+  val(B0dec,r.B0.D,'var(--mute)');val(B1dec,r.B1.D,'var(--mute)');
+  val(B0g,r.B0.wait,'var(--mute)');val(B1g,r.B1.wait,'var(--mute)');
+  // hojas
+  leaf(y.A1,r.A1,winA,'P_A − C_t + b + R·P₉₄·δ(t_R)');
+  leaf(y.A2,r.A2,winA,'P_A − C_t + b');
+  [[r.B0,y.B0n,y.B0u,y.B0d],[r.B1,y.B1n,y.B1u,y.B1d]].forEach(([B,yn,yu,yd])=>{
+    leaf(yn,B.now,!winA&&!B.w,'P(FR)·δ(t_b) + v_N − C_b');
+    leaf(yu,B.up,!winA&&B.w,'P(FR)·(1+σ)·δ(t_b+T) + v_N − C_b − c_s');
+    leaf(yd,B.dn,!winA&&B.w,'P(FR)·(1−σ)·δ(t_b+T) + v_N − C_b − c_s');
+  });
+  // encabezados de columna
+  o=`<text x="${Xn.root-8}" y="22" class="m">Decisión</text><text x="${Xn.n1-12}" y="22" class="m">Condición o azar</text><text x="${Xn.n2-12}" y="22" class="m">Azar o decisión</text><text x="${Xn.n3-12}" y="22" class="m">Precio al vender</text><text x="${Xn.leaf}" y="22" class="m">Resultado por carga</text><line x1="0" y1="34" x2="980" y2="34" stroke="var(--rule)"/>`+o;
+  svg.setAttribute('viewBox',`0 0 980 ${H}`);
+  svg.innerHTML=o;
+  svg.setAttribute('aria-label',`Árbol de decisión resuelto. Valor esperado vendiendo cereza a la central: ${mil(r.EVA)}. Beneficiando y vendiendo pergamino: ${mil(r.EVB)}. Conviene ${winA?'la central':'beneficiar en la finca'}.`);
+}
+
+/* ---------- umbrales ---------- */
+function solveI(rl){
+  const f=i=>{const x=Object.assign({},X,{i});return model(x,rl).delta};
+  let prev=f(0), pi=0;
+  for(let i=2;i<=1000;i+=2){const v=f(i);if((v>0)!==(prev>0)){let a=pi,b=i;for(let k=0;k<40;k++){const m=(a+b)/2;((f(m)>0)===(prev>0))?a=m:b=m}return {i:(a+b)/2,from:prev>0?'A':'B'}}prev=v;pi=i}
+  return {i:null,sign:f(0)>0?'A':'B'};
+}
+function thresholds(r){
+  const x=X, out=[];
+  const extra=x.b+x.rho*r.Rv;
+  const PFA=r.P(r.FRA);
+  const pic=(r.EVB+r.Ct-extra)/PFA*100, perKg=pic/100*PFA/MC;
+  out.push({h:'¿Cuánto tendría que pagar la central?',big:`${dc(pic,1)} %`,p:`del valor del pergamino de esa carga, unos <b class="num">$${g3(perKg)} por kg de cereza</b>. Con π_c en ${dc(x.pic,1)} % ${x.pic>pic?'la central ya lo supera.':'le faltan '+dc(pic-x.pic,1)+' puntos.'}`,f:'π_c* = [VE_B + C_t − b − ρ·R·P₉₄·δ(t_R)] / P(FR_A)'});
+  if(x.k>0){const d=((r.PA+extra-r.EVB)/r.nv-x.cf)/(2*x.k);
+    out.push({h:'¿Hasta qué distancia conviene?',big:d<0?'Ni a 0 km':`${dc(d,1)} km`,p:d<0?'Con estos valores la central no conviene ni con la finca al lado: el transporte no es lo que decide.':`La central conviene si la finca está a menos de esa distancia, con ${r.nv} viajes por carga de ${g3(x.Q)} kg.`,f:'d* = {[P_A + b + ρ·R·P₉₄·δ(t_R) − VE_B]/n_v − c_f} / 2k'});
+  } else out.push({h:'¿Hasta qué distancia conviene?',big:'—',p:'Con costo por km en cero, la distancia no cambia nada.',f:'d* = {…} / 2k'});
+  const Cb=x.Cb+r.EVB-r.EVA;
+  out.push({h:'¿Qué costo de beneficio la hace preferible?',big:Cb<0?'Ninguno':`$${g3(Cb/1000)} mil`,p:Cb<0?'La central conviene aun si beneficiar y secar no costara nada.':`por carga. Si beneficiar y secar cuesta más que eso, conviene la central. Hoy: $${g3(x.Cb/1000)} mil.`,f:'C_b* = C_b + VE_B − VE_A'});
+  const dD=r.B0.D-r.B1.D;
+  if(Math.abs(dD)<1) out.push({h:'¿Con cuánta lluvia conviene la central?',big:'—',p:'Con ΔFR en cero la lluvia no cambia el valor.',f:'p_ll* = [D(FR_j) − VE_A] / [D(FR_j) − D(FR_j+ΔFR)]'});
+  else{const p=(r.B0.D-r.EVA)/dD;
+    out.push({h:'¿Con cuánta lluvia conviene la central?',big:p<0?'Aun sin lluvia':p>1?'Ni con lluvia segura':`p_ll > ${dc(p,2)}`,p:p<0?'La central conviene aunque el secado nunca se dañe.':p>1?`Perder ${dc(x.dFR,1)} puntos de factor no alcanza para que la central gane.`:`La central conviene si la probabilidad de que la lluvia dañe el secado supera ese valor. Hoy: ${dc(x.pll,2)}.`,f:'p_ll* = [D(FR_j) − VE_A] / [D(FR_j) − D(FR_j+ΔFR)]'});}
+  const si=solveI(rule);
+  out.push({h:'¿Desde qué tasa de interés conviene?',big:si.i===null?'No cambia':`${si.from==='B'?'i > ':'i < '}${g3(si.i)} %`,p:si.i===null?`Entre 0 y 1.000 % anual siempre conviene ${si.sign==='A'?'la central':'beneficiar'}.`:si.from==='B'?'anual. Por encima, el pago inmediato de la central pesa más que lo que se pierde en precio.':'anual. Por encima, la reliquidación descontada pesa tanto que conviene beneficiar.',f:'se busca numéricamente: VE_A(i) = VE_B(i)'});
+  const S=x.pic/100*(r.P(x.FRj)-r.P(x.FRbar));
+  out.push({h:'¿Cuánto cede tu calidad con precio uniforme?',big:Math.abs(S)<500?'$0':`${S>0?'':'+'}$${g3(Math.abs(S)/1000)} mil`,p:Math.abs(S)<500?'Tu factor es igual al promedio: la regla de precio no te cambia nada.':S>0?`por carga que tu café le transfiere a los demás proveedores, porque tu factor (${dc(x.FRj,1)}) es mejor que el promedio (${dc(x.FRbar,1)}).`:`por carga que recibes de los demás, porque tu factor es peor que el promedio.`,f:'S = π_c · P₉₄ · s · (FR̄ − FR_j)'});
+  const dT=r.dl(x.T), gs=(1+x.cs/(r.B0.p*r.dl(x.tb)))/dT-1, ge=(2*x.u-1)*x.sig/100;
+  out.push({h:'¿Cuándo paga guardar el pergamino?',big:`+${dc(gs*100,1)} %`,p:`de alza promedio en ${x.T} días. Con u y σ actuales el alza esperada es ${dc(ge*100,1)} %, así que ${ge>gs?'guardar paga.':'conviene vender al terminar el secado.'}`,f:'g* = [1 + c_s/(P(FR)·δ(t_b))] / δ(T) − 1'});
+  return out;
+}
+
+/* ---------- tornado ---------- */
+function tornado(){
+  const base=model(X,rule).delta;
+  const rows=DEF.map(D=>{const lo=model(Object.assign({},X,{[D.id]:D.lo}),rule).delta,hi=model(Object.assign({},X,{[D.id]:D.hi}),rule).delta;return {D,lo,hi,sw:Math.abs(hi-lo)}});
+  const lr=model(X,'uniforme').delta, lm=model(X,'muestra').delta;
+  rows.push({D:{l:'Regla de precio',sym:'◆',lo:'muestra',hi:'uniforme',u:'rule'},lo:lm,hi:lr,sw:Math.abs(lr-lm)});
+  rows.sort((a,b)=>b.sw-a.sw);
+  const top=rows.slice(0,10);
+  let mn=Math.min(0,base),mx=Math.max(0,base);top.forEach(r=>{mn=Math.min(mn,r.lo,r.hi);mx=Math.max(mx,r.lo,r.hi)});
+  const pad=(mx-mn)*0.05||1;mn-=pad;mx+=pad;
+  const sx=v=>(v-mn)/(mx-mn)*100;
+  document.getElementById('tor').innerHTML=top.map(r=>{
+    const a=Math.min(r.lo,r.hi),b=Math.max(r.lo,r.hi),flip=(a<0)!==(b<0)&&a!==0;
+    const loTxt=r.D.u==='rule'?'muestra':fmtIn(r.D,r.D.lo), hiTxt=r.D.u==='rule'?'uniforme':fmtIn(r.D,r.D.hi);
+    const z=sx(0);
+    let seg='';
+    if(a<0){const e=Math.min(b,0);seg+=`<div class="seg2" style="left:${sx(a)}%;width:${sx(e)-sx(a)}%;background:var(--fin)"></div>`}
+    if(b>0){const s=Math.max(a,0);seg+=`<div class="seg2" style="left:${sx(s)}%;width:${sx(b)-sx(s)}%;background:var(--cen)"></div>`}
+    return `<div class="trow" title="${r.D.l}: de ${loTxt} a ${hiTxt}, la diferencia va de ${smil(r.lo)} a ${smil(r.hi)}"><span>${r.D.l} <b style="font-family:var(--f-d);font-size:12.5px;color:var(--mute)">${r.D.sym}</b>${flip?' <span class="flip">· cambia la decisión</span>':''}</span>
+      <div class="track">${seg}<div class="z" style="left:calc(${z}% - 1px)"></div><div class="base" style="left:calc(${sx(base)}% - 1px)"></div></div>
+      <span class="rng">${loTxt} → ${hiTxt}</span></div>`}).join('')+`<p class="cap">Diferencia VE central − VE finca. Línea gruesa: cero, donde la decisión cambia. Línea gris: los valores actuales (${smil(base)}). Rojo: tramo donde conviene la central; ámbar: donde conviene beneficiar.</p>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  DEF.forEach(D=>document.getElementById('o-'+D.id).textContent=fmtIn(D,X[D.id]));
+  const r=model(X,rule), winA=r.delta>0;
+  const picS=(r.EVB+r.Ct-X.b-X.rho*r.Rv)/r.P(r.FRA)*100;
+  document.getElementById('verdict').innerHTML=`Las ramas empatan si la central paga <b style="color:var(--cen)">${dc(picS,1)} %</b> del pergamino, unos $${g3(picS/100*r.P(r.FRA)/MC)} por kg de cereza`;
+  document.getElementById('nums').innerHTML=`<span>Con los valores de ejemplo:</span><span>central <strong>${mil(r.EVA)}</strong></span><span>finca <strong>${mil(r.EVB)}</strong></span><span>por carga</span>`;
+  drawTree(r);
+  const B=(b,lab)=>`${lab}: vender ya da ${mil(b.now)} y guardar da en promedio ${mil(b.wait)}, así que ${b.w?'conviene guardar':'conviene vender'} (${mil(b.D)}).`;
+  document.getElementById('steps').innerHTML=`<b>Cómo se resolvió, de derecha a izquierda</b><ol>
+   <li>${B(r.B0,'Sin lluvia')}</li>
+   <li>${B(r.B1,'Con lluvia')}</li>
+   <li>Lluvia: ${dc(1-X.pll,2)} × ${mil(r.B0.D)} + ${dc(X.pll,2)} × ${mil(r.B1.D)} = <b class="num">VE finca ${mil(r.EVB)}</b>.</li>
+   <li>Reliquidación: ${mil(r.A2)} + ${dc(X.rho,2)} × ${mil(r.Rv)} = <b class="num">VE central ${mil(r.EVA)}</b>.</li>
+   <li>Decisión: se queda la rama mayor, <b>${winA?'la central':'beneficiar'}</b>, por ${mil(Math.abs(r.delta))}.</li></ol>`;
+  // tabla de hojas
+  const rows=[
+    ['Central','Hay reliquidación',X.rho,r.A1,winA],['Central','No hay reliquidación',1-X.rho,r.A2,winA],
+    ['Finca','Sin lluvia, vende al secar',(1-X.pll)*(r.B0.w?0:1),r.B0.now,!winA&&!r.B0.w],
+    ['Finca','Sin lluvia, guarda y sube',(1-X.pll)*(r.B0.w?X.u:0),r.B0.up,!winA&&r.B0.w],
+    ['Finca','Sin lluvia, guarda y baja',(1-X.pll)*(r.B0.w?1-X.u:0),r.B0.dn,!winA&&r.B0.w],
+    ['Finca','Con lluvia, vende al secar',X.pll*(r.B1.w?0:1),r.B1.now,!winA&&!r.B1.w],
+    ['Finca','Con lluvia, guarda y sube',X.pll*(r.B1.w?X.u:0),r.B1.up,!winA&&r.B1.w],
+    ['Finca','Con lluvia, guarda y baja',X.pll*(r.B1.w?1-X.u:0),r.B1.dn,!winA&&r.B1.w]];
+  const worst=(br)=>Math.min(...rows.filter(q=>q[0]===br&&q[2]>0).map(q=>q[3]));
+  document.getElementById('leaves').innerHTML=`<thead><tr><th>Rama</th><th>Camino</th><th class="r">Probabilidad dentro de la rama</th><th class="r">Resultado por carga</th></tr></thead><tbody>`+
+    rows.map(q=>`<tr class="${q[4]?'':'cutrow'}"><td>${q[0]}</td><td>${q[1]}</td><td class="r">${dc(q[2],2)}</td><td class="r">${mil(q[3])}</td></tr>`).join('')+
+    `</tbody><tfoot><tr><td colspan="3">Peor caso si sigue la mejor estrategia de cada rama: central / finca</td><td class="r">${mil(worst('Central'))} / ${mil(worst('Finca'))}</td></tr></tfoot>`;
+  document.getElementById('thr').innerHTML=thresholds(r).map(t=>`<div class="th"><h3>${t.h}</h3><span class="big">${t.big}</span><p>${t.p}</p><code>${t.f}</code></div>`).join('');
+  tornado();
+}
+render();
+})();
+</script>
+<script>
+(function(){
+const CARGA=125, C=CARGA*4.89, BABA=C/1.80, LAV=C/2.46, ALM=CARGA*431/549, EXC=CARGA*400/549, TOS=EXC*0.85;
+const f0=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const f1=n=>n.toFixed(1).replace('.',',');
+
+/* ---------- balance de masa ---------- */
+const ST=[['Cereza',C],['Café en baba',BABA],['Café lavado',LAV],['Pergamino seco',CARGA],['Almendra',ALM],['Excelso',EXC],['Tostado',TOS]];
+const PR=['Despulpado','Fermentación y lavado','Secado','Trilla','Selección','Tueste'];
+const PE=[['Pulpa','--pulpa'],['Mucílago y flotes','--muc'],['Agua','--agua'],['Cisco','--cisco'],['Pasilla','--pas'],['Gases de tueste','--gas']];
+const PL={F:['Finca','--zf'],C:['Central de beneficio','--zc'],T:['Comercializador y trillador','--zt'],R:['Tostador','--zr']};
+const MODEL={central:['F','C','C','C','T','T','R'],finca:['F','F','F','F','T','T','R']};
+const PLN={F:'finca',C:'central',T:'trillador',R:'tostador'};
+let model='central', proc='trad';
+const s=document.querySelector('#sk svg');
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight,loc=MODEL[model];
+  if(!W||!H)return;
+  const ml=34,mr=34,nw=20,y0=112,bottomPad=70;
+  const gapW=(W-ml-mr-nw*ST.length)/(ST.length-1);
+  const X=i=>ml+i*(nw+gapW);
+  const kf=Math.min((H-y0-bottomPad-44)/(C+(C-BABA)),240/C);
+  const yb=y0+C*kf+44;
+  let out='';
+  const edges=[0];
+  for(let i=1;i<ST.length;i++){if(loc[i]!==loc[i-1])edges.push(X(i-1)+nw+gapW*.22);}
+  edges.push(W);
+  const bandsPl=[loc[0]];for(let i=1;i<ST.length;i++)if(loc[i]!==loc[i-1])bandsPl.push(loc[i]);
+  bandsPl.forEach((pl,j)=>{const xa=edges[j],xb=edges[j+1];
+    out+=`<rect x="${xa}" y="0" width="${xb-xa}" height="${H}" fill="var(${PL[pl][1]})"/>`;
+    out+=`<text x="${(xa+xb)/2}" y="24" text-anchor="middle" class="b" style="font-size:16px">${PL[pl][0]}</text>`;});
+  const fx=edges[1];
+  out+=`<line x1="${fx}" y1="${y0-4}" x2="${fx}" y2="${H-6}" stroke="var(--cen)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  out+=`<text x="${fx+6}" y="${H-6}" style="fill:var(--cen);font-size:14px">Frontera de la finca</text>`;
+  const PRn=PR.slice();if(proc==='eco')PRn[1]='Desmucilaginado';
+  PRn.forEach((t,i)=>{out+=`<text x="${X(i)+nw+gapW/2}" y="56" text-anchor="middle" style="fill:var(--mute);font-size:14px">${t}</text>`;});
+  ST.forEach(([n,m],i)=>{
+    if(i<ST.length-1){
+      const nx=ST[i+1][1],xa=X(i)+nw,xbx=X(i+1);
+      out+=`<path d="M${xa},${y0} L${xbx},${y0} L${xbx},${y0+nx*kf} L${xa},${y0+nx*kf} Z" fill="var(--spine)" fill-opacity=".22"/>`;
+      const pv=m-nx,ph=pv*kf,px=xa+gapW*.62,py=yb,ta=y0+nx*kf,tb=y0+m*kf;
+      const pl=PLN[loc[i+1]]+(i===1?(proc==='trad'?' · aguas mieles':' · a la pulpa'):'');
+      const nm=i===1&&proc==='eco'?'Mucílago':PE[i][0];
+      out+=`<path class="pe" d="M${xa},${ta} C${px-gapW*.1},${ta} ${px-gapW*.2},${py} ${px},${py} L${px},${py+ph} C${px-gapW*.25},${py+ph} ${px-gapW*.15},${tb} ${xa},${tb} Z" fill="var(${PE[i][1]})" fill-opacity=".45"><title>${nm}: ${f0(pv)} kg por carga (${f1(pv/C*100)} % de la cereza), queda en ${pl}</title></path>`;
+      out+=`<rect x="${px}" y="${py}" width="14" height="${Math.max(ph,2)}" fill="var(${PE[i][1]})" rx="2"/>`;
+      const ly=py+Math.max(ph,2);
+      out+=`<text x="${px+7}" y="${ly+18}" text-anchor="middle" class="b">${nm}</text><text x="${px+7}" y="${ly+36}" text-anchor="middle">${f0(pv)} kg · ${pl}</text>`;
+    }
+    out+=`<rect x="${X(i)}" y="${y0}" width="${nw}" height="${m*kf}" fill="var(--spine)" rx="2"><title>${n}: ${f0(m)} kg</title></rect>`;
+    const an=i===0?'start':i===ST.length-1?'end':'middle';
+    out+=`<text x="${X(i)+nw/2}" y="${y0-26}" text-anchor="${an}" class="b">${n}</text><text x="${X(i)+nw/2}" y="${y0-8}" text-anchor="${an}">${f0(m)} kg</text>`;
+  });
+  s.innerHTML=out;
+};
+new ResizeObserver(draw).observe(s);
+const setModel=m=>{model=m;
+  document.getElementById('m-central').setAttribute('aria-pressed',m==='central');
+  document.getElementById('m-finca').setAttribute('aria-pressed',m==='finca');
+  document.getElementById('crossv').textContent=m==='central'?`${f0(C)} kg`:`${f0(CARGA)} kg`;
+  document.getElementById('crossn').textContent=m==='central'?'de cereza, todos los días de recolección':'de pergamino seco, cuando el caficultor decide vender';
+  draw();};
+document.getElementById('m-central').addEventListener('click',()=>setModel('central'));
+document.getElementById('m-finca').addEventListener('click',()=>setModel('finca'));
+const renderWhere=()=>{
+const WH=[['Pulpa',C-BABA,'--pulpa','Finca','Central'],[proc==='trad'?'Mucílago y flotes':'Mucílago',BABA-LAV,'--muc',proc==='trad'?'Finca (aguas mieles)':'Finca (mezclado con la pulpa)',proc==='trad'?'Central (aguas mieles)':'Central (mezclado con la pulpa)'],['Agua',LAV-CARGA,'--agua','Finca (escurrido y vapor)','Central'],['Cisco',CARGA-ALM,'--cisco','Trillador','Trillador'],['Pasilla',ALM-EXC,'--pas','Trillador','Trillador'],['Gases de tueste',EXC-TOS,'--gas','Tostador','Tostador'],['Excelso que llega al tostador',EXC,'--spine','Trillador → tostador','Trillador → tostador']];
+document.getElementById('where').innerHTML=WH.map(r=>`<tr><td><span class="dot" style="background:var(${r[2]})"></span>${r[0]}</td><td class="r">${f0(r[1])}</td><td>${r[3]}</td><td>${r[4]===r[3]?r[4]:'<b>'+r[4]+'</b>'}</td></tr>`).join('');
+};
+renderWhere();
+
+/* ---------- tortas ---------- */
+const arc=(cx,cy,r0,r1,a0,a1)=>{const big=a1-a0>Math.PI?1:0,p=(r,a)=>(cx+r*Math.cos(a)).toFixed(2)+' '+(cy+r*Math.sin(a)).toFixed(2);
+  return `M${p(r1,a0)} A${r1} ${r1} 0 ${big} 1 ${p(r1,a1)} L${p(r0,a1)} A${r0} ${r0} 0 ${big} 0 ${p(r0,a0)} Z`};
+function donut(id,items,fmt,cTot,cSub){
+  const box=document.getElementById(id),tot=items.reduce((a,b)=>a+b.v,0);let a=-Math.PI/2,paths='',lis='';
+  items.forEach((it,i)=>{const sh=it.v/tot,a1=a+sh*Math.PI*2;
+    paths+=`<path class="sl" data-i="${i}" tabindex="0" aria-label="${it.name}: ${fmt(it.v)}, ${f1(sh*100)} %" d="${arc(120,120,70,110,a,a1)}" fill="var(${it.c})"><title>${it.note}</title></path>`;a=a1;
+    lis+=`<li data-i="${i}" title="${it.note}"><i style="background:var(${it.c})"></i><span>${it.name}</span><span class="v">${fmt(it.v)} · ${f1(sh*100)} %</span></li>`;});
+  box.querySelector('.slot').innerHTML=`<svg viewBox="0 0 240 240" role="img" aria-label="${box.querySelector('h3').textContent}">${paths}<text class="c1" x="120" y="116" text-anchor="middle" style="font:700 21px var(--f-d)">${cTot}</text><text class="c2 mu" x="120" y="138" text-anchor="middle" style="font-size:13px">${cSub}</text></svg>`;
+  box.querySelector('.lg').innerHTML=lis;
+  const c1=box.querySelector('.c1'),c2=box.querySelector('.c2');
+  const off=()=>{box.classList.remove('dim');box.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));c1.textContent=cTot;c2.textContent=cSub};
+  const on=i=>{off();box.classList.add('dim');box.querySelectorAll(`[data-i="${i}"]`).forEach(e=>e.classList.add('on'));c1.textContent=f1(items[i].v/tot*100)+' %';c2.textContent=items[i].short||items[i].name};
+  box.querySelectorAll('[data-i]').forEach(el=>{const i=+el.dataset.i;
+    el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')on(i)});
+    el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')off()});
+    el.addEventListener('focus',()=>on(i));el.addEventListener('blur',off);
+    el.addEventListener('click',e=>{e.stopPropagation();box.classList.contains('dim')&&el.classList.contains('on')?off():on(i)});});
+  box._off=off;
+}
+document.addEventListener('click',()=>['pm','pe'].forEach(id=>{const b=document.getElementById(id);b._off&&b._off()}));
+const kg=v=>f1(v)+' kg';
+const N=199,Y=21.03*75,r=44/28,G4=27,G2=273,C1=1000,CPS1=C1/4.89;
+const fert=(N*2.202+N*0.016*r*G2+N*(0.15*0.014+0.24*0.011)*r*G2+N*1.57)/Y*CARGA;
+const gas=53*0.74*44.3e-6*69300/Y*CARGA;
+const arr=CPS1/12.5,tj=4.4*arr*17.9e-6,sec=(300*tj*G4+4*tj*G2+0.48*arr*0.22)/CPS1*CARGA;
+const tue=0.107*EXC;
+const ben=pr=>{const t=pr==='trad',dqo=t?65.4:115.1*(1-0.8896),ms=t?52.1:108.2,nEfl=1.949*0.1*(dqo/65.4);
+  return {ww:(dqo*0.25*0.1*G4+nEfl*0.0052*r*G2)/CPS1*CARGA,comp:(ms*0.010*G4+ms*0.0006*G2)/CPS1*CARGA}};
+const drawPies=()=>{
+  const t=proc==='trad',muc=BABA-LAV,mucRes=t?muc:muc*(1-0.8896);
+  donut('pm',[
+    {name:'Café tostado',short:'café tostado',v:TOS,c:'--d-prod',note:'El producto que llega al tostador'},
+    {name:'Subproductos y coproductos aprovechados',short:'aprovechado',v:(C-BABA)+(CARGA-ALM)+(ALM-EXC)+(muc-mucRes),c:'--d-apro',note:t?'Pulpa compostada, y cisco y pasilla vendidos':'Pulpa con mucílago compostada, y cisco y pasilla vendidos'},
+    {name:t?'Mucílago sin aprovechar':'Lixiviados sin aprovechar',short:t?'mucílago':'lixiviados',v:mucRes,c:'--d-res',note:t?'Mucílago y flotes que salen con las aguas mieles':'Lixiviados de la mezcla de pulpa y mucílago, unos 11 % del mucílago'},
+    {name:'Agua y gases',short:'agua y gases',v:(LAV-CARGA)+(EXC-TOS),c:'--d-perd',note:'Vapor del secado y gases del tueste'}
+  ],kg,f0(C)+' kg','de cereza por carga');
+  const b=ben(proc);
+  const em=[
+    {name:'Fertilizante nitrogenado',short:'fertilizante',v:fert,c:'--e1',note:'Fabricación de urea, N₂O del suelo y CO₂ de la urea'},
+    {name:t?'Aguas mieles':'Lixiviados',short:t?'aguas mieles':'lixiviados',v:b.ww,c:'--e2',note:'Metano de la materia orgánica y N₂O del nitrógeno del efluente'},
+    {name:t?'Compostaje de pulpa':'Compostaje de pulpa y mucílago',short:'compostaje',v:b.comp,c:'--e3',note:'CH₄ y N₂O de la pila'},
+    {name:'Combustible del cultivo',short:'combustible',v:gas,c:'--e4',note:'Gasolina de guadaña y fumigadora'},
+    {name:'Secado del pergamino',short:'secado',v:sec,c:'--e5',note:'CH₄ y N₂O del cisco y electricidad del ventilador'},
+    {name:'Tueste',short:'tueste',v:tue,c:'--e6',note:'Gas, electricidad, flota y calefacción de una tostadora de referencia'}];
+  donut('pe',em,kg,f0(em.reduce((a,c)=>a+c.v,0))+' kg','CO₂e por carga');
+  document.getElementById('pmfoot').textContent=t?'Beneficio tradicional: el mucílago sale con las aguas mieles. Aprovechado supone pulpa compostada, y cisco y pasilla vendidos.':'Becolsub: el mucílago se retira sin fermentar y se mezcla con la pulpa; queda sin aprovechar el lixiviado, unos 11 % del mucílago.';
+  document.getElementById('pefoot').textContent='De la cuna a la tostadora, IPCC Tier 1 con potenciales de calentamiento del AR6. 199 kg N/ha, 21 sacos/ha, '+(t?'aguas mieles vertidas':'lixiviados vertidos')+', secado con cisco. Sin cambio de uso del suelo.';
+  const T=ben('trad'),E=ben('eco');
+  document.getElementById('becins').innerHTML=`Por carga, pasar del beneficio tradicional a Becolsub baja el efluente de <b>${kg(T.ww)}</b> a <b>${kg(E.ww)}</b> de CO₂e y sube el compostaje de <b>${kg(T.comp)}</b> a <b>${kg(E.comp)}</b>. En neto, el beneficio emite <b>${kg((T.ww+T.comp)-(E.ww+E.comp))}</b> menos por carga, un cambio pequeño al lado del fertilizante. La diferencia grande está en el agua: la DQO que llega al efluente cae ${f1((1-115.1*(1-0.8896)/65.4)*100)} %, y esa carga es la externalidad que no aparece en el CO₂e.`;
+};
+drawPies();
+const setProc=p=>{proc=p;document.querySelectorAll('[data-proc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.proc===p));draw();renderWhere();drawPies();};
+document.querySelectorAll('[data-proc]').forEach(b=>b.addEventListener('click',()=>setProc(b.dataset.proc)));
+})();
+</script>
+
+</body>
+</html>
