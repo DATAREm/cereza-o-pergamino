@@ -439,7 +439,7 @@ Valor social de cada rama
       <li>Londoño, J. (2024). <a href="https://acuerdocafebosqueyclima.com/wp-content/uploads/2025/07/Informe-Costos-2024.pdf">Costos de producción de café 2024, Colombia</a>. Acuerdo Café, Bosque y Clima; 1.283 fincas, no representativo del país. Costo de beneficio por tamaño de finca.</li>
       <li>Rodríguez, N. y Zambrano, D. (2010). Los subproductos del café: fuente de energía renovable. <a href="https://biblioteca.cenicafe.org/bitstream/10778/351/1/avt0393.pdf">Avances Técnicos Cenicafé 393</a>. Becolsub y subproductos.</li>
       <li>Zambrano, D. e Isaza, J. (1998). Balance de materia de los subproductos del proceso tradicional de beneficio húmedo del café. <a href="https://www.cenicafe.org/es/publications/arc049%2804%29279-289.pdf">Cenicafé 49(4)</a>. DQO y materia seca.</li>
-      <li>Ramírez, C., Oliveros, C. y Sanz, J. (2015). Manejo de lixiviados y aguas de lavado en el beneficio húmedo del café. <a href="https://www.cenicafe.org/es/publications/5.Manejo.pdf">Cenicafé 66(1)</a>. Lixiviados.</li>
+      <li>Ramírez, C., Oliveros, C. y Sanz, J. (2015). Manejo de lixiviados y aguas de lavado en el beneficio húmedo del café. <a href="https://www.cenicafe.org/es/publications/5.Manejo.pdf">Cenicafé 66(1)</a>. Retención de la miel en la pulpa (60,57 %) y control de la contaminación (88,96 %) con Becolsub.</li>
       <li>Clemen, R. T. y Reilly, T. (2014). <i>Making Hard Decisions with DecisionTools</i>, 3.ª ed. Cengage. Método: árbol de decisión, resolución hacia atrás y análisis de sensibilidad.</li>
     </ol>
   </div>
@@ -814,14 +814,14 @@ const fert=(N*2.202+N*0.016*r*G2+N*(0.15*0.014+0.24*0.011)*r*G2+N*1.57)/Y*CARGA;
 const gas=53*0.74*44.3e-6*69300/Y*CARGA;
 const arr=CPS1/12.5,tj=4.4*arr*17.9e-6,sec=(300*tj*G4+4*tj*G2+0.48*arr*0.22)/CPS1*CARGA;
 const tue=0.107*EXC;
-const ben=pr=>{const t=pr==='trad',dqo=t?65.4:115.1*(1-0.8896),ms=t?52.1:108.2,nEfl=1.949*0.1*(dqo/65.4);
+const ben=pr=>{const t=pr==='trad',dqo=t?65.4:115.1*(1-0.8896), /* Becolsub controla el 88,96 % de la DQO total (Ramírez et al. 2015) */ms=t?52.1:108.2,nEfl=1.949*0.1*(dqo/65.4);
   return {ww:(dqo*0.25*0.1*G4+nEfl*0.0052*r*G2)/CPS1*CARGA,comp:(ms*0.010*G4+ms*0.0006*G2)/CPS1*CARGA}};
 const drawPies=()=>{
-  const t=proc==='trad',muc=BABA-LAV,mucRes=t?muc:muc*(1-0.8896);
+  const t=proc==='trad',muc=BABA-LAV,mucRes=t?muc:muc*(1-0.6057); // la pulpa retiene 60,57 % de la miel (Ramírez et al. 2015)
   donut('pm',[
     {name:'Café tostado',short:'café tostado',v:TOS,c:'--d-prod',note:'El producto que llega al tostador'},
     {name:'Subproductos y coproductos aprovechados',short:'aprovechado',v:(C-BABA)+(CARGA-ALM)+(ALM-EXC)+(muc-mucRes),c:'--d-apro',note:t?'Pulpa compostada, y cisco y pasilla vendidos':'Pulpa con mucílago compostada, y cisco y pasilla vendidos'},
-    {name:t?'Mucílago sin aprovechar':'Lixiviados sin aprovechar',short:t?'mucílago':'lixiviados',v:mucRes,c:'--d-res',note:t?'Mucílago y flotes que salen con las aguas mieles':'Lixiviados de la mezcla de pulpa y mucílago, unos 11 % del mucílago'},
+    {name:t?'Mucílago sin aprovechar':'Lixiviados sin aprovechar',short:t?'mucílago':'lixiviados',v:mucRes,c:'--d-res',note:t?'Mucílago y flotes que salen con las aguas mieles':'Lixiviados de la mezcla de pulpa y mucílago: la pulpa retiene cerca del 61 % y drena el resto (Ramírez et al. 2015)'},
     {name:'Agua y gases',short:'agua y gases',v:(LAV-CARGA)+(EXC-TOS),c:'--d-perd',note:'Vapor del secado y gases del tueste'}
   ],kg,f0(C)+' kg','de cereza por carga');
   const b=ben(proc);
@@ -833,7 +833,7 @@ const drawPies=()=>{
     {name:'Secado del pergamino',short:'secado',v:sec,c:'--e5',note:'CH₄ y N₂O del cisco y electricidad del ventilador'},
     {name:'Tueste',short:'tueste',v:tue,c:'--e6',note:'Gas, electricidad, flota y calefacción de una tostadora de referencia'}];
   donut('pe',em,kg,f0(em.reduce((a,c)=>a+c.v,0))+' kg','CO₂e por carga');
-  document.getElementById('pmfoot').textContent=t?'Beneficio tradicional: el mucílago sale con las aguas mieles. Aprovechado supone pulpa compostada, y cisco y pasilla vendidos.':'Becolsub: el mucílago se retira sin fermentar y se mezcla con la pulpa; queda sin aprovechar el lixiviado, unos 11 % del mucílago.';
+  document.getElementById('pmfoot').textContent=t?'Beneficio tradicional: el mucílago sale con las aguas mieles. Aprovechado supone pulpa compostada, y cisco y pasilla vendidos.':'Becolsub: el mucílago se retira sin fermentar y se mezcla con la pulpa; la pulpa retiene cerca del 61 % y el resto drena como lixiviado (Ramírez et al. 2015).';
   document.getElementById('pefoot').textContent='De la cuna a la tostadora, IPCC Tier 1 con potenciales de calentamiento del AR6. 199 kg N/ha, 21 sacos/ha, '+(t?'aguas mieles vertidas':'lixiviados vertidos')+', secado con cisco. Sin cambio de uso del suelo.';
   const T=ben('trad'),E=ben('eco');
   document.getElementById('becins').innerHTML=`Por carga, pasar del beneficio tradicional a Becolsub baja el efluente de <b>${kg(T.ww)}</b> a <b>${kg(E.ww)}</b> de CO₂e y sube el compostaje de <b>${kg(T.comp)}</b> a <b>${kg(E.comp)}</b>. En neto, el beneficio emite <b>${kg((T.ww+T.comp)-(E.ww+E.comp))}</b> menos por carga, un cambio pequeño al lado del fertilizante. La diferencia grande está en el agua: la DQO que llega al efluente cae ${f1((1-115.1*(1-0.8896)/65.4)*100)} %, y esa carga es la externalidad que no aparece en el CO₂e.`;
