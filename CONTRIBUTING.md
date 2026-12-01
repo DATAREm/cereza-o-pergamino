@@ -6,7 +6,7 @@ Este repositorio es un trabajo en proceso. Los aportes más útiles son datos qu
 
 Abre un issue con la plantilla **Aportar un dato** e incluye:
 
-1. **Qué valor:** el `id` de `supuestos.csv` (por ejemplo `pic`, `R`, `Q`).
+1. **Qué valor:** el `id` de `supuestos.csv` (por ejemplo `c`, `r`, `sig`).
 2. **El valor y su unidad.**
 3. **La fuente:** documento, enlace, página o tabla. Si es un dato propio (de una finca o de una central), di de dónde sale y para cuántas cargas.
 4. **Región y año** a los que aplica.

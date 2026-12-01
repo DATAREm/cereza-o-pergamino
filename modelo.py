@@ -1,16 +1,20 @@
-"""Árbol de decisión de una carga: vender cereza a la central o beneficiar y vender pergamino.
+"""Árbol de decisión de una carga: vender cereza a la central o beneficiar en la finca.
 
 Mismo modelo que la página (index.html) y que modelo.xlsx. Lee los supuestos de
 supuestos.csv; cualquier valor se puede cambiar desde la línea de comandos.
 
-Uso:
-    python modelo.py                       # valores de ejemplo
-    python modelo.py pic=95 Cb=180000      # cambia supuestos
-    python modelo.py regla=uniforme FRj=90
-    python modelo.py --umbrales            # agrega los umbrales despejados
+El resultado es el precio por kg de cereza que tendría que pagar la central para
+que al productor le dé igual (p*). Si la central paga menos, conviene beneficiar.
 
-Unidades: pesos por carga de 125 kg de pergamino seco, en valor de hoy.
-Los porcentajes se escriben como en la página: 25 es 25 %.
+Uso:
+    python modelo.py                         # valores de ejemplo
+    python modelo.py c=500 Cb=60000          # cambia supuestos
+    python modelo.py liquidez=si             # necesita liquidez: vende café húmedo
+    python modelo.py benef=no                # sin beneficiadero: piso del precio
+    python modelo.py p=4200                  # prueba un precio y da las condiciones
+
+Unidades: pesos de hoy por carga de 125 kg de pergamino seco; precios por kg de cereza.
+Los porcentajes se escriben como en la página: 15.25 es 15,25 %.
 Licencia CC BY-NC 4.0. Emilio José Bonnet, 2026.
 """
 import csv
@@ -19,20 +23,17 @@ import os
 import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
+CPS = 125.0  # kg de pergamino seco por carga
 
 
 def leer_supuestos(ruta=os.path.join(AQUI, "supuestos.csv")):
-    x = {}
     with open(ruta, encoding="utf-8") as f:
-        for fila in csv.DictReader(f):
-            v = fila["valor_ejemplo"]
-            x[fila["id"]] = v if fila["id"] == "regla" else float(v)
-    return x
+        return {fila["id"]: float(fila["valor_ejemplo"]) for fila in csv.DictReader(f)}
 
 
-def modelo(x):
-    """Resuelve el árbol hacia atrás. Devuelve un diccionario con nodos y hojas."""
-    Mc = x["Mc"]
+def modelo(x, benef=True, liquidez=False, p=None):
+    """Resuelve el árbol. Devuelve un diccionario con ramas, hojas y condiciones."""
+    MC, MH = x["Mc"], x["Mh"]
 
     def P(FR):  # precio de una carga según su factor
         return x["P94"] * (1 - x["s"] / 100 * (FR - 94))
@@ -40,72 +41,60 @@ def modelo(x):
     def delta(t):  # descuento por esperar t días
         return (1 + x["i"] / 100) ** (-t / 365)
 
-    # Rama A: vender cereza a la central
-    FRA = x["FRj"] if x["regla"] == "muestra" else x["FRbar"]
-    PA = x["pic"] / 100 * P(FRA)
-    nv = math.ceil(Mc / x["Q"])
-    Ct = nv * (x["cf"] + 2 * x["k"] * x["d"])
-    Rv = x["R"] / 100 * x["P94"] * delta(x["tR"])
-    A1 = PA - Ct + x["b"] + Rv
-    A2 = PA - Ct + x["b"]
-    VEA = PA - Ct + x["b"] + x["rho"] * Rv
+    PB = P(x["FRj"])
+    L = PB * (1 - delta(x["d"]))                 # costo de esperar d días para cobrar
+    Fcer, Fcps, Fh = x["c"] * MC, x["c"] * CPS, x["c"] * MH
 
-    # Rama B: beneficiar y vender pergamino
-    sg = x["sig"] / 100
+    # Rama finca
+    EVseco = PB - L - x["Cb"] - Fcps + x["vN"]
+    Rm = MH / CPS * x["pm"] / 100 * x["P94"]     # pago por el café húmedo, sin factor
+    Cbw = (1 - x["sig"] / 100) * x["Cb"]         # beneficio sin secado
+    EVhum = Rm - Cbw - Fh + x["vN"]
+    EVB = (EVhum if liquidez else EVseco) if benef else None
 
-    def rama_b(FR):
-        p = P(FR)
-        ya = p * delta(x["tb"]) + x["vN"] - x["Cb"]
-        sube = p * (1 + sg) * delta(x["tb"] + x["T"]) + x["vN"] - x["Cb"] - x["cs"]
-        baja = p * (1 - sg) * delta(x["tb"] + x["T"]) + x["vN"] - x["Cb"] - x["cs"]
-        guarda = x["u"] * sube + (1 - x["u"]) * baja
-        return {"FR": FR, "P": p, "ya": ya, "sube": sube, "baja": baja,
-                "guarda": guarda, "D": max(ya, guarda), "guardar": guarda > ya}
+    # Rama central: pago p por kg de cereza, reliquidación r % del pago con probabilidad ρ
+    k = x["rho"] * x["r"] / 100 * delta(x["tR"])
+    Rec = x["Crec"] * MC
+    ref = EVB if benef else Rec
+    pstar = (ref + Fcer) / (MC * (1 + k))         # precio de indiferencia
+    piso = (Rec + Fcer) / (MC * (1 + k))          # recoger y transportar
+    pp = p if p else pstar
+    PA = pp * MC
+    Rl = x["r"] / 100 * PA * delta(x["tR"])
+    A1, A2 = PA - Fcer + Rl, PA - Fcer
+    EVA = PA - Fcer + x["rho"] * Rl
 
-    B0 = rama_b(x["FRj"])
-    B1 = rama_b(x["FRj"] + x["dFR"])
-    VEB = (1 - x["pll"]) * B0["D"] + x["pll"] * B1["D"]
-    return {"P": P, "delta": delta, "FRA": FRA, "PA": PA, "nv": nv, "Ct": Ct, "Rv": Rv,
-            "A1": A1, "A2": A2, "VEA": VEA, "B0": B0, "B1": B1, "VEB": VEB,
-            "diferencia": VEA - VEB}
+    r = {"P": P, "delta": delta, "PB": PB, "L": L, "Fcer": Fcer, "Fcps": Fcps, "Fh": Fh,
+         "EVseco": EVseco, "Rm": Rm, "Cbw": Cbw, "EVhum": EVhum, "EVB": EVB, "k": k,
+         "Rec": Rec, "pstar": pstar, "piso": piso, "p": pp, "PA": PA, "Rl": Rl,
+         "A1": A1, "A2": A2, "EVA": EVA,
+         "pi_h_empate": (EVseco + Cbw + Fh - x["vN"]) / (MH / CPS * x["P94"]) * 100,
+         "S": PB - P(x["FRbar"]),
+         "utilidad_central": EVA - x["Cp"], "utilidad_finca": EVB - x["Cp"] if benef else None}
+    r["vende_central"] = (EVA >= EVB - 0.5) if benef else True
 
-
-def umbrales(x):
-    r = modelo(x)
-    extra = x["b"] + x["rho"] * r["Rv"]
-    PFA = r["P"](r["FRA"])
-    u = {}
-    u["pic_estrella"] = (r["VEB"] + r["Ct"] - extra) / PFA * 100
-    u["precio_kg_cereza"] = u["pic_estrella"] / 100 * PFA / x["Mc"]
-    u["d_estrella"] = (((r["PA"] + extra - r["VEB"]) / r["nv"] - x["cf"]) / (2 * x["k"])
-                       if x["k"] > 0 else None)
-    u["Cb_estrella"] = x["Cb"] + r["VEB"] - r["VEA"]
-    dD = r["B0"]["D"] - r["B1"]["D"]
-    u["pll_estrella"] = (r["B0"]["D"] - r["VEA"]) / dD if abs(dD) > 1 else None
-    u["S_precio_uniforme"] = x["pic"] / 100 * (r["P"](x["FRj"]) - r["P"](x["FRbar"]))
-    dT = r["delta"](x["T"])
-    u["g_estrella"] = (1 + x["cs"] / (r["B0"]["P"] * r["delta"](x["tb"]))) / dT - 1
-    u["i_estrella"] = tasa_de_empate(x)
-    return u
-
-
-def tasa_de_empate(x, maximo=1000):
-    """Tasa anual (%) donde las dos ramas empatan, si existe entre 0 y `maximo`."""
-    f = lambda i: modelo({**x, "i": i})["diferencia"]
-    previo, ip = f(0), 0
-    for i in range(2, maximo + 1, 2):
-        v = f(i)
-        if (v > 0) != (previo > 0):
-            a, b = ip, i
-            for _ in range(40):
-                m = (a + b) / 2
-                if (f(m) > 0) == (previo > 0):
-                    a = m
-                else:
-                    b = m
-            return (a + b) / 2
-        previo, ip = v, i
-    return None
+    # Condiciones para el precio p (cada una deja las demás quietas)
+    if benef:
+        net = PA * (1 + k) - Fcer                 # lo que deja la central, neto de flete
+        if liquidez:
+            r["c_estrella"] = (PA * (1 + k) - Rm + Cbw - x["vN"]) / (MC - MH)
+            r["Cb_estrella"] = (Rm - Fh + x["vN"] - net) / (1 - x["sig"] / 100) if x["sig"] < 100 else None
+            r["pi_h_estrella"] = (net + Cbw + Fh - x["vN"]) / (MH / CPS * x["P94"]) * 100
+            r["d_estrella"] = None
+        else:
+            r["c_estrella"] = (PA * (1 + k) - (PB - L) + x["Cb"] - x["vN"]) / (MC - CPS)
+            r["Cb_estrella"] = (PB - L) - Fcps + x["vN"] - net
+            r["pi_h_estrella"] = None
+            X = net + x["Cb"] + Fcps - x["vN"]    # la finca necesita P(FR_j)·δ(d) > X
+            if x["i"] <= 0:
+                r["d_estrella"] = math.inf if PB > X else -math.inf
+            elif X <= 0:
+                r["d_estrella"] = math.inf
+            elif X >= PB:
+                r["d_estrella"] = -math.inf
+            else:
+                r["d_estrella"] = 365 * math.log(PB / X) / math.log(1 + x["i"] / 100)
+    return r
 
 
 def pesos(v):
@@ -114,40 +103,52 @@ def pesos(v):
 
 def main(args):
     x = leer_supuestos()
-    ver_umbrales = "--umbrales" in args
+    benef, liquidez, p = True, False, None
     for a in args:
-        if "=" in a:
-            k, v = a.split("=", 1)
-            if k not in x:
-                sys.exit(f"No existe el supuesto '{k}'. Revisa supuestos.csv.")
-            x[k] = v if k == "regla" else float(v)
-    r = modelo(x)
+        if "=" not in a:
+            continue
+        k, v = a.split("=", 1)
+        if k == "benef":
+            benef = v.lower() not in ("no", "0", "false")
+        elif k == "liquidez":
+            liquidez = v.lower() in ("si", "sí", "1", "true")
+        elif k == "p":
+            p = float(v)
+        elif k in x:
+            x[k] = float(v)
+        else:
+            sys.exit(f"No existe el supuesto '{k}'. Revisa supuestos.csv.")
+    r = modelo(x, benef, liquidez, p)
+    kg = lambda v: pesos(v) + " por kg de cereza"
+    c = lambda v, n=1: f"{v:.{n}f}".replace(".", ",")
     print("Árbol de una carga (pesos de hoy por carga)")
-    print(f"  E(V) central (vender cereza):  {pesos(r['VEA'])}")
-    print(f"  E(V) finca (beneficiar):       {pesos(r['VEB'])}")
-    print(f"  Diferencia central − finca:  {pesos(r['diferencia'])}")
-    for nombre, B in (("sin lluvia", r["B0"]), ("con lluvia", r["B1"])):
-        print(f"  Finca {nombre}: vender ya {pesos(B['ya'])}, guardar {pesos(B['guarda'])}"
-              f" → {'guardar' if B['guardar'] else 'vender ya'}")
-    if ver_umbrales:
-        u = umbrales(x)
-        print("Umbrales (las demás variables quietas)")
-        c = lambda v, n=1: f"{v:.{n}f}".replace(".", ",")
-        print(f"  π_c* precio de empate: {c(u['pic_estrella'])} % del pergamino"
-              f" ({pesos(u['precio_kg_cereza'])} por kg de cereza)")
-        d = u["d_estrella"]
-        print("  d* distancia de empate: " + ("sin umbral (k = 0)" if d is None else
-              "la central no conviene ni a 0 km" if d < 0 else f"{c(d)} km"))
-        print(f"  C_b* costo de beneficio de empate: " + ("la central conviene aunque beneficiar no cueste"
-              if u["Cb_estrella"] < 0 else pesos(u["Cb_estrella"])))
-        p = u["pll_estrella"]
-        print("  p_ll* lluvia de empate: " + ("sin umbral (ΔFR = 0)" if p is None else
-              "la central conviene aun sin lluvia" if p < 0 else
-              "ni con lluvia segura conviene la central" if p > 1 else c(p, 2)))
-        print(f"  i* tasa de empate: "
-              + ("no cambia entre 0 y 1.000 %" if u["i_estrella"] is None else f"{c(u['i_estrella'], 0)} % anual"))
-        print(f"  S, lo que cede tu calidad con precio uniforme: {pesos(u['S_precio_uniforme'])}")
-        print(f"  g*, alza necesaria para que guardar pague: {c(u['g_estrella'] * 100)} %")
+    if benef:
+        print(f"  Vender seco a los {x['d']:.0f} días:  {pesos(r['EVseco'])}")
+        print(f"  Vender húmedo al {x['pm']:.0f} %:      {pesos(r['EVhum'])}"
+              f"  (iguala al seco con {c(r['pi_h_empate'])} % del precio)")
+        print(f"  Finca ({'necesita liquidez: húmedo' if liquidez else 'seco'}): {pesos(r['EVB'])}")
+        print(f"  Precio que tendría que pagar la central, p*: {kg(r['pstar'])}")
+    else:
+        print("  Sin beneficiadero: vende cereza.")
+    print(f"  Piso sin beneficiadero (recoger y transportar): {kg(r['piso'])}")
+    print(f"  Si la central paga igual a todos, tu calidad cede {pesos(r['S'])} por carga")
+    if p:
+        print(f"Precio de prueba {kg(p)}: E(V) central {pesos(r['EVA'])}"
+              + (f" → {'vende a la central' if r['vende_central'] else 'beneficia'}" if benef else ""))
+        if benef:
+            print("Condiciones con ese precio (las demás variables quietas)")
+            cs = r["c_estrella"]
+            print("  Flete: " + ("beneficia con cualquiera" if cs <= 0 else f"beneficia si pasa de {pesos(cs)} por kg"))
+            cb = r["Cb_estrella"]
+            if cb is not None:
+                print("  Costo de beneficio: " + ("vende a la central con cualquiera" if cb <= 0 else
+                      f"beneficia si es menor que {pesos(cb)} por carga"))
+            if liquidez:
+                print(f"  Café húmedo: beneficia si se paga a más de {c(max(0, r['pi_h_estrella']), 0)} % del precio")
+            else:
+                d = r["d_estrella"]
+                print("  Días hasta cobrar: " + ("beneficia con cualquiera" if d == math.inf else
+                      "vende a la central con cualquiera" if d == -math.inf else f"beneficia si son menos de {d:.0f}"))
     print("Valores de ejemplo salvo los marcados 'con fuente' en supuestos.csv.")
 
 
