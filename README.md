@@ -4,13 +4,13 @@
 
 **Ver la página:** https://datarem.github.io/cereza-o-pergamino/
 
-Trabajo en proceso. Es un análisis de punto de equilibrio con estructura de árbol de decisión, para una carga de 125 kg de pergamino seco (611 kg de cereza). El resultado es el precio por kilo de cereza que tendría que pagar la central para que al productor le dé igual: si paga menos, conviene beneficiar; si paga eso o más, vender cereza. Ese precio sale del valor del café como pergamino, menos lo que la finca se ahorra al no beneficiar y al no esperar el pago, más el flete de los 486 kg de más que pesa la cereza.
+Trabajo en proceso. Es un análisis de punto de equilibrio con estructura de árbol de decisión, para una carga de 125 kg de pergamino seco (611 kg de cereza). El resultado es el precio por kilo de cereza que tendría que pagar la central para que al productor le dé igual, también como porcentaje del valor del café como pergamino: si paga menos, conviene beneficiar; si paga eso o más, vender cereza. Por encima de 100 %, la central pagaría más de lo que vale la cereza convertida en pergamino. Ese precio sale del valor del café como pergamino, menos lo que la finca se ahorra al no beneficiar y al no esperar el pago, más el flete de los 486 kg de más que pesa la cereza.
 
 El árbol tiene dos condiciones y un nodo de azar:
 
 - **Beneficiadero y secado.** Sin ellos no hay decisión: el árbol da el piso del precio, que es lo que cuesta recoger y transportar la cereza.
-- **Liquidez.** Quien necesita la plata ya vende el café húmedo el mismo día, que normalmente se paga al 50 % del precio de la carga sin importar la humedad ni el factor.
-- **Reliquidación.** El único azar, con probabilidad 0,5 por convención.
+- **Vender ya o no poder secar.** Quien necesita la plata, o no tiene dónde secar en el pico de cosecha, vende el café húmedo el mismo día, que normalmente se paga al 50 % del precio de la carga sin importar la humedad ni el factor.
+- **Reliquidación.** El único azar, con probabilidad 0,5 por convención y monto en 0 mientras no haya dato.
 
 El resto de las incertidumbres (flete, días de secado, costos, precio) se exploran con palancas en la página. No incluye la lluvia: el daño puede ser poco o mucho y no hay cómo estimarlo.
 
@@ -40,7 +40,7 @@ Lo que más falta: el precio que paga la central por kilo de cereza, su regla de
 
 ## Límites
 
-Compara valores esperados para una carga aislada. No incluye las inversiones en maquinaria ni en tiempo de ningún actor, la mano de obra familiar no pagada, el riesgo de precio ni externalidades como la contaminación difusa de las aguas mieles. La lista completa está en la página.
+Compara valores esperados para una carga aislada. Supone que el caficultor fija el precio por carga al recolectar y despulpar; el riesgo de bolsa de quien no fija y el de no entregar de quien fija quedan fuera. No incluye las inversiones en maquinaria ni en tiempo de ningún actor, la mano de obra familiar no pagada, ni externalidades como la contaminación difusa de las aguas mieles. La lista completa está en la página.
 
 Elaboración: Emilio José Bonnet. Las fuentes y advertencias completas están en la página.
 

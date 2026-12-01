@@ -8,10 +8,10 @@ i,i,Tasa de descuento anual,15.25,%,parcial,"Tasa de intervención del Banco de 
 c,c,Flete por kg de café,200,$/kg,ejemplo,"El mismo por kg de pergamino, café húmedo o cereza. Rango del ejercicio: $50 a $1.500 por kg.",50,1500
 Cb,C_b,Costo de beneficiar y secar una carga,76250,$,con fuente,"Londoño (2024), Acuerdo Café, Bosque y Clima, tabla 5: COP 610 por kg de CPS en promedio; 480 en fincas de hasta 5 ha y 940 en las de más de 10 ha. El informe aclara que no incluye el transporte de cereza ni de pergamino seco. La mano de obra familiar no pagada puede no estar.",60000,117500
 vN,v_N,"Valor de la pulpa como abono, por carga",25000,$,parcial,"Nutrientes con fuente (Sadeghian 2006); su precio, no.",0,50000
-d,d,Días desde la cosecha hasta vender el pergamino seco,15,días,ejemplo,"Beneficio y secado: pocos días con secador mecánico, más al sol.",2,30
+d,d,Días desde la cosecha hasta vender el pergamino seco,15,días,ejemplo,"Depende de la tecnología y del clima. Con el precio fijado por carga al recolectar y despulpar, solo mide la espera del pago.",2,30
 pm,π_h,"Pago por el café húmedo, % del precio de la carga",50,%,parcial,"Se paga por kilo de húmedo el 50 % del precio por kilo de pergamino seco de la carga (factor 94), sin importar la humedad ni el factor. Práctica común; sin fuente publicada.",40,60
 sig,σ,Parte del costo de beneficio que es secado,50,%,falta dato,Quien vende húmedo no seca y se ahorra esta parte de C_b. El informe de Londoño no separa el secado.,20,80
-r,r,"Reliquidación, % del pago por la cereza",3,%,falta dato,"Pago adicional que la central haría después, como porcentaje de lo que pagó.",0,10
+r,r,"Reliquidación, % del pago por la cereza",0,%,falta dato,"Pago adicional que la central haría después, como porcentaje de lo que pagó. En 0 mientras no haya dato.",0,10
 rho,ρ,Probabilidad de que haya reliquidación,0.5,p,falta dato,"Convención del ejercicio: 0,5.",0,1
 tR,t_R,Días hasta la reliquidación,180,días,falta dato,,90,300
 FRbar,FR̄,Factor promedio de quienes le venden a la central,94,factor,falta dato,Solo para medir lo que cede tu calidad si la central paga igual a todos.,92,96

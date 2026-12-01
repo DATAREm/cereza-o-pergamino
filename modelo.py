@@ -9,7 +9,7 @@ que al productor le dé igual (p*). Si la central paga menos, conviene beneficia
 Uso:
     python modelo.py                         # valores de ejemplo
     python modelo.py c=500 Cb=60000          # cambia supuestos
-    python modelo.py liquidez=si             # necesita liquidez: vende café húmedo
+    python modelo.py liquidez=si             # vende ya o no puede secar: vende café húmedo
     python modelo.py benef=no                # sin beneficiadero: piso del precio
     python modelo.py p=4200                  # prueba un precio y da las condiciones
 
@@ -69,8 +69,21 @@ def modelo(x, benef=True, liquidez=False, p=None):
          "Rec": Rec, "pstar": pstar, "piso": piso, "p": pp, "PA": PA, "Rl": Rl,
          "A1": A1, "A2": A2, "EVA": EVA,
          "pi_h_empate": (EVseco + Cbw + Fh - x["vN"]) / (MH / CPS * x["P94"]) * 100,
+         "pstar_pct": pstar / (PB / MC) * 100,
          "S": PB - P(x["FRbar"]),
          "utilidad_central": EVA - x["Cp"], "utilidad_finca": EVB - x["Cp"] if benef else None}
+    q = (EVhum + x["Cb"] + Fcps - x["vN"]) / PB     # δ(d) con el que húmedo = seco
+    if x["d"] <= 0:
+        r["i_humedo"] = None
+    elif q >= 1:
+        r["i_humedo"] = 0.0
+    elif q <= 0:
+        r["i_humedo"] = math.inf
+    else:
+        try:
+            r["i_humedo"] = (q ** (-365 / x["d"]) - 1) * 100
+        except OverflowError:
+            r["i_humedo"] = math.inf
     r["vende_central"] = (EVA >= EVB - 0.5) if benef else True
 
     # Condiciones para el precio p (cada una deja las demás quietas)
@@ -126,8 +139,13 @@ def main(args):
         print(f"  Vender seco a los {x['d']:.0f} días:  {pesos(r['EVseco'])}")
         print(f"  Vender húmedo al {x['pm']:.0f} %:      {pesos(r['EVhum'])}"
               f"  (iguala al seco con {c(r['pi_h_empate'])} % del precio)")
-        print(f"  Finca ({'necesita liquidez: húmedo' if liquidez else 'seco'}): {pesos(r['EVB'])}")
-        print(f"  Precio que tendría que pagar la central, p*: {kg(r['pstar'])}")
+        print(f"  Finca ({'vende ya o no puede secar: húmedo' if liquidez else 'seco'}): {pesos(r['EVB'])}")
+        ih = r["i_humedo"]
+        if ih is not None:
+            print("  El húmedo le gana al seco " + ("con cualquier tasa" if ih == 0 else "con ninguna tasa" if ih == math.inf
+                  else f"si el dinero cuesta más de {c(ih, 0)} % al año ({c(((1 + ih / 100) ** (1 / 12) - 1) * 100)} % al mes)"))
+        print(f"  Precio que tendría que pagar la central, p*: {kg(r['pstar'])}"
+              f" = {c(r['pstar_pct'])} % del valor de tu café como pergamino")
     else:
         print("  Sin beneficiadero: vende cereza.")
     print(f"  Piso sin beneficiadero (recoger y transportar): {kg(r['piso'])}")
