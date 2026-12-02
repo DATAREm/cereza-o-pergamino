@@ -197,6 +197,16 @@ table.desg tr.tot th,table.desg tr.tot td{border-top:2px solid var(--ink);border
 .inst-sc .lab{font-size:14px;color:var(--mute)}
 .inst .presets{margin:6px 0 0}
 .lv-foot a.more{font-size:14.5px;color:var(--ink)}
+#arbol .tree svg{max-width:1080px}
+.mob{display:none}@media (max-width:760px){.mob{display:inline}}
+.allin{margin-top:26px}
+.allin-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:12px}
+.allin-h h3{margin:0;font-size:19px}
+.allin-h .reset{margin:0}
+#inputs{columns:3 280px;column-gap:34px}
+#inputs fieldset{break-inside:avoid;display:block}
+#inputs .in{break-inside:avoid}
+#palancas .inst{background:var(--bg);margin-top:6px}
 table.cond{width:100%;border-collapse:collapse;font-size:15px;min-width:600px;margin-top:6px}
 table.cond th,table.cond td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--rule)}
 table.cond thead th{font:700 12.5px/1.2 var(--f-d);text-transform:uppercase;letter-spacing:.04em;color:var(--mute);border-bottom:2px solid var(--ink)}
@@ -264,20 +274,6 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
 </div>
 </header>
 
-<section class="band" id="masa" style="padding-top:0">
-<div class="wrap">
-  <h2>El balance de masa de una carga</h2>
-  <p style="max-width:72ch;font-size:16px">Antes de decidir, lo que se mueve. Cambia el modelo y mira dónde queda cada subproducto y cuánta masa cruza la frontera de la finca.</p>
-  <div class="mhead">
-    <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center"><div class="seg" role="group" aria-label="Modelo"><button type="button" id="m-central" aria-pressed="true">Vende cereza (central)</button><button type="button" id="m-finca" aria-pressed="false">Vende pergamino (finca)</button></div><span style="font-size:15px;font-weight:600">Beneficio</span><div class="seg" role="group" aria-label="Manejo del mucílago"><button type="button" data-proc="trad" aria-pressed="true">Tradicional</button><button type="button" data-proc="eco" aria-pressed="false">Becolsub</button></div></div>
-    <p class="cross">Cruzan la frontera de la finca: <b id="crossv">611 kg</b> <span id="crossn">de cereza, todos los días de recolección</span></p>
-  </div>
-  <div class="scroll vsk"><svg id="vsk" role="img" aria-label="Balance de masa de una carga, de 611 kg de cereza a 77 kg de café tostado, con el agua de lavado y el cierre de masa"></svg></div>
-  <p class="cap">Una carga de 125 kg de pergamino seco. Cada salida baja a la columna de la derecha, que cierra con lo que entró: la cereza y el agua de lavado. Factores de masa: Cenicafé AT 370; trilla 95,99; tueste 15 %. Agua: beneficio tradicional, 1,95 m³ de aguas mieles por tonelada de cereza (Zambrano e Isaza 1998); Becolsub, menos de 1 L por kg de pergamino seco (Cenicafé, cartilla 20). El pergamino sale hacia un comercializador o trillador en los dos modelos. En el teléfono, desliza el diagrama.</p>
-  <div class="scroll"><table><thead><tr><th>Flujo</th><th class="r">kg por carga</th><th>Vende pergamino: queda en</th><th>Vende cereza: queda en</th></tr></thead><tbody id="where"></tbody></table></div>
-</div>
-</section>
-
 <div class="bar" aria-live="polite">
   <div class="wrap">
     <div class="verdict" id="verdict"></div>
@@ -286,11 +282,26 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
   </div>
 </div>
 
-<section class="band" id="resolver">
-<div class="wrap solve">
-  <div class="main">
-    <h2>¿Le conviene el precio que paga la central?</h2>
-    <p style="max-width:70ch;font-size:16px">Mueve el precio que paga la central por kilo de cereza. La franja muestra dónde conviene beneficiar y dónde vender cereza; el punto donde cambia es el precio con el que al productor le da igual.</p>
+<section class="band" id="arbol">
+<div class="wrap">
+  <h2>El árbol de decisión</h2>
+  <p style="max-width:72ch;font-size:16px">Una carga, con el precio que paga la central y los supuestos de abajo. La rama que gana va en color y la otra lleva dos rayas. Mueve las palancas y el árbol se vuelve a resolver.</p>
+    <div class="scroll tree"><svg id="tree" role="img" viewBox="0 0 980 600" aria-label="Árbol de decisión resuelto"></svg></div>
+    <div class="legend">
+      <span>■ decisión del caficultor</span><span>● azar</span><span>◆ condición: beneficiadero; vender ya o no poder secar</span><span>◀ resultado, en pesos de hoy por carga</span><span>E(V) = valor esperado</span><span class="mob">En el teléfono, desliza el árbol.</span>
+    </div>
+    <details class="sub">
+      <summary>Cómo se resolvió el árbol y sus resultados</summary>
+      <div class="steps" id="steps"></div>
+      <div class="scroll"><table id="leaves"></table></div>
+    </details>
+</div>
+</section>
+
+<section class="band" id="palancas" style="background:var(--soft);border-block:1px solid var(--rule)">
+<div class="wrap">
+  <h2>Palancas</h2>
+  <p style="max-width:72ch;font-size:16px">Empieza por el precio que paga la central. Los demás supuestos dicen de dónde sale cada valor: con fuente, parcial, ejemplo o falta dato.</p>
     <div class="inst" id="inst">
       <div class="inst-top">
         <label for="pp" class="inst-q">Precio que paga la central por kg de cereza <span class="chip c-ej">ejemplo</span></label>
@@ -320,22 +331,20 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
           <button type="button" data-p="def" title="Vuelve a los valores de ejemplo">Valores de ejemplo</button>
         </div>
       </div>
-      <div class="lv-foot"><button type="button" id="share">Copiar enlace de este escenario</button><a class="more" href="#inputs">Todos los supuestos, con su fuente</a><span id="share-msg"></span></div>
+      <div class="lv-foot"><button type="button" id="share">Copiar enlace de este escenario</button><span id="share-msg"></span></div>
     </div>
-    <div id="conds"></div>
-    <h2 style="margin-top:38px">El árbol resuelto</h2>
-    <p style="max-width:70ch;font-size:16px">Con el precio que elegiste arriba. La rama que gana va en color y la otra lleva dos rayas.</p>
-    <div class="scroll tree"><svg id="tree" role="img" viewBox="0 0 980 600" aria-label="Árbol de decisión resuelto"></svg></div>
-    <div class="legend">
-      <span>■ decisión del caficultor</span><span>● azar</span><span>◆ condición: beneficiadero; vender ya o no poder secar</span><span>◀ resultado, en pesos de hoy por carga</span><span>E(V) = valor esperado</span>
-    </div>
-    <details class="sub">
-      <summary>Cómo se resolvió el árbol y sus resultados</summary>
-      <div class="steps" id="steps"></div>
-      <div class="scroll"><table id="leaves"></table></div>
-    </details>
+  <div class="allin">
+    <div class="allin-h"><h3>Todos los supuestos</h3><button class="reset" id="reset" type="button">Volver a los valores de ejemplo</button></div>
+    <div id="inputs"></div>
+  </div>
+</div>
+</section>
 
-
+<section class="band" id="resolver">
+<div class="wrap">
+  <h2>Por qué ese precio, y las condiciones</h2>
+  <p style="max-width:72ch;font-size:16px">El precio con el que al productor le da igual vender cereza o beneficiar, cómo se arma, y con qué flete, costo de beneficio o días cambia la decisión. Cambian con cada finca, así que un solo precio deja a unas por encima y a otras por debajo.</p>
+  <div id="conds"></div>
     <details class="sub" style="margin-top:30px">
       <summary>Qué variables deciden: sensibilidad de cada supuesto</summary>
     
@@ -343,14 +352,23 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
     <div class="axis"><span></span><div><span id="ax-l">← precio más bajo</span><span id="ax-r">precio más alto →</span></div><span></span></div>
     <div class="tor" id="tor"></div>
     </details>
-  </div>
-
-  <aside class="ctl" aria-label="Supuestos">
-    <button class="reset" id="reset" type="button">Volver a los valores de ejemplo</button>
-    <div id="inputs"></div>
-  </aside>
 </div>
 </section>
+
+<section class="band" id="masa" style="border-top:1px solid var(--rule)">
+<div class="wrap">
+  <h2>El balance de masa de una carga</h2>
+  <p style="max-width:72ch;font-size:16px">Antes de decidir, lo que se mueve. Cambia el modelo y mira dónde queda cada subproducto y cuánta masa cruza la frontera de la finca.</p>
+  <div class="mhead">
+    <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center"><div class="seg" role="group" aria-label="Modelo"><button type="button" id="m-central" aria-pressed="true">Vende cereza (central)</button><button type="button" id="m-finca" aria-pressed="false">Vende pergamino (finca)</button></div><span style="font-size:15px;font-weight:600">Beneficio</span><div class="seg" role="group" aria-label="Manejo del mucílago"><button type="button" data-proc="trad" aria-pressed="true">Tradicional</button><button type="button" data-proc="eco" aria-pressed="false">Becolsub</button></div></div>
+    <p class="cross">Cruzan la frontera de la finca: <b id="crossv">611 kg</b> <span id="crossn">de cereza, todos los días de recolección</span></p>
+  </div>
+  <div class="scroll vsk"><svg id="vsk" role="img" aria-label="Balance de masa de una carga, de 611 kg de cereza a 77 kg de café tostado, con el agua de lavado y el cierre de masa"></svg></div>
+  <p class="cap">Una carga de 125 kg de pergamino seco. Cada salida baja a la columna de la derecha, que cierra con lo que entró: la cereza y el agua de lavado. Factores de masa: Cenicafé AT 370; trilla 95,99; tueste 15 %. Agua: beneficio tradicional, 1,95 m³ de aguas mieles por tonelada de cereza (Zambrano e Isaza 1998); Becolsub, menos de 1 L por kg de pergamino seco (Cenicafé, cartilla 20). El pergamino sale hacia un comercializador o trillador en los dos modelos. En el teléfono, desliza el diagrama.</p>
+  <div class="scroll"><table><thead><tr><th>Flujo</th><th class="r">kg por carga</th><th>Vende pergamino: queda en</th><th>Vende cereza: queda en</th></tr></thead><tbody id="where"></tbody></table></div>
+</div>
+</section>
+
 
 <details class="tech" id="detalle">
 <summary><span>Detalle técnico</span><small>Fórmulas, lo que el árbol dice con cualquier valor, límites del sistema y externalidades</small></summary>
