@@ -310,7 +310,7 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
       <div class="scale">
         <div class="tick-up" id="tick-up"></div>
         <div class="zones" id="zones"></div>
-        <input type="range" id="pp" min="2500" max="5500" step="10" value="4000" aria-describedby="pp-v">
+        <input type="range" id="pp" min="2300" max="3900" step="10" value="3300" aria-describedby="pp-v">
         <div class="tick-dn" id="tick-dn"></div>
       </div>
       <div class="zlab" id="zlab"></div>
@@ -572,7 +572,7 @@ Valor social de cada rama
     <h2>Fuentes</h2>
     <ol class="srcs">
       <li>Montilla-Pérez, J. et al. (2008). Propiedades físicas y factores de conversión del café en el proceso de beneficio. <a href="https://biblioteca.cenicafe.org/jspui/bitstream/10778/358/1/avt0370.pdf">Avances Técnicos Cenicafé 370</a>. Masa por carga.</li>
-      <li>La República (26 dic 2025). <a href="https://www.larepublica.co/economia/como-se-ha-comportado-el-precio-del-cafe-en-diciembre-4297418">Cómo se ha comportado el precio del café en diciembre</a>. Precio por factor del 24 dic 2025: P₉₄ y s.</li>
+      <li>Federación Nacional de Cafeteros (1 dic 2026). <a href="https://federaciondecafeteros.org/wp-content/uploads/2026/03/precio_cafe.pdf">Precio interno de referencia</a>: $2.070.000 por carga con factor 94 y tabla por factor de 88 a 100. P₉₄ y s.</li>
       <li>Cenicafé (2017). Calidad del café en cereza: método CERPER-2 para centrales de beneficio. <a href="https://publicaciones.cenicafe.org/index.php/avances_tecnicos/article/download/295/356/332">Avances Técnicos 481</a>. Pago por muestra.</li>
       <li>Sadeghian, S., Mejía, B. y Arcila, J. (2006). Composición elemental de frutos de café y extracción de nutrientes por la cosecha. <a href="https://www.cenicafe.org/es/publications/arc057(04)251-261.pdf">Cenicafé 57(4): 251-261</a>. Nutrientes de la pulpa.</li>
       <li>Portafolio (may 2026). <a href="https://www.portafolio.co/economia/agro/huila-pone-en-marcha-central-que-cambia-la-forma-de-procesar-cafe-en-colombia-494774">Huila pone en marcha central que cambia la forma de procesar café</a>. Pago inmediato.</li>
@@ -593,8 +593,8 @@ Valor social de cada rama
 const MC=611.25, CPS=125, DM=MC-CPS, MH=246.25;   // 1 carga = 611,25 kg cereza = 246,25 kg de café húmedo = 125 kg CPS
 const ST={ok:['con fuente','c-ok'],part:['parcial','c-part'],ej:['ejemplo','c-ej'],no:['falta dato','c-no']};
 const DEF=[
- {g:'m',id:'P94',sym:'P₉₄',l:'Precio de una carga de pergamino, factor 94',min:1500000,max:3500000,step:10000,v:2590000,u:'$',st:'ok',lo:2200000,hi:3000000,n:'FNC, 24 dic 2025. Cámbialo por el del día.'},
- {g:'m',id:'s',sym:'s',l:'Cambio del precio por punto de factor',min:0,max:1.5,step:0.01,v:0.68,u:'%',st:'ok',lo:0.4,hi:1.0,n:'Pendiente de la tabla 88 a 100 del mismo día.'},
+ {g:'m',id:'P94',sym:'P₉₄',l:'Precio de una carga de pergamino, factor 94',min:1500000,max:3500000,step:5000,v:2070000,u:'$',st:'ok',lo:1800000,hi:2600000,n:'Precio interno de referencia de la FNC, 1 dic 2026. Cámbialo por el del día.'},
+ {g:'m',id:'s',sym:'s',l:'Cambio del precio por punto de factor',min:0,max:1.5,step:0.01,v:0.5,u:'%',st:'ok',lo:0.4,hi:1.0,n:'Pendiente de la tabla de la FNC del 1 dic 2026, de factor 88 ($2.132.000) a 100 ($2.007.500).'},
  {g:'m',id:'FRj',sym:'FR_j',l:'Factor de rendimiento de tu café',min:86,max:100,step:0.5,v:92,u:'',st:'ej',lo:89,hi:95,n:'Campo y selección.'},
  {g:'m',id:'i',sym:'i',l:'Tasa de descuento anual',min:0,max:20,step:0.25,v:15.25,u:'%',dp:2,st:'part',lo:5,hi:20,n:'Por defecto, la tasa de intervención del Banco de la República (12,25 %, vigente desde el 3 nov 2026) más 3 puntos. Máximo 20 %. Descuenta la espera del pergamino y la reliquidación.'},
  {g:'t',id:'c',sym:'c',l:'Flete por kg de café',min:50,max:1500,step:10,v:200,u:'$',st:'ej',lo:50,hi:1500,n:'El mismo por kg de pergamino o de cereza. La finca mueve 125 kg de pergamino; quien vende cereza, 611 kg.'},
@@ -621,7 +621,7 @@ const fmtIn=(D,v)=>fmtIn0(D,v);
 const pk=v=>'$'+g3(v);               // precio por kg de cereza
 const kg=v=>pk(v)+' por kg';
 
-const PDEF=4000;   // precio de ejemplo por kg de cereza
+const PDEF=3300;   // precio de ejemplo por kg de cereza
 let X={}, infra=true, liq=false, ptest=PDEF;
 const reset=()=>{DEF.forEach(D=>X[D.id]=D.v);infra=true;liq=false;ptest=PDEF};
 reset();
@@ -688,7 +688,7 @@ const press=(a,b,on)=>{document.getElementById(a).setAttribute('aria-pressed',on
 const pp=document.getElementById('pp');
 const syncInputs=()=>{DEF.forEach(D=>{document.getElementById('x-'+D.id).value=X[D.id]})};
 DEF.forEach(D=>{const el=document.getElementById('x-'+D.id);el.addEventListener('input',()=>{X[D.id]=+el.value;render()})});
-pp.addEventListener('input',()=>{ptest=+pp.value;render()});
+['input','change'].forEach(ev=>pp.addEventListener(ev,()=>{if(+pp.value!==ptest){ptest=+pp.value;render()}}));
 const setInfra=v=>{infra=v;render()};
 const setLiq=v=>{liq=v;render()};
 ['qliq'].forEach(p=>{document.getElementById(p+'-si').addEventListener('click',()=>setLiq(true));document.getElementById(p+'-no').addEventListener('click',()=>setLiq(false))});
@@ -830,10 +830,11 @@ function tornado(){
 /* ---------- instrumento del precio ---------- */
 function instrument(r){
   const V=r.PB/MC;                                  // valor del café como pergamino, por kg de cereza
-  const lo=Math.floor((infra?0.7:0.2)*V/100)*100, hi=Math.ceil(1.12*V/100)*100;
-  pp.min=lo;pp.max=hi;
+  const cut0=infra?r.pstar:r.pfloor;
+  const lo=Math.floor(Math.min((infra?0.7:0.2)*V,0.85*cut0)/100)*100, hi=Math.ceil(Math.max(1.12*V,1.12*cut0)/100)*100;
+  if(+pp.min!==lo)pp.min=lo; if(+pp.max!==hi)pp.max=hi;
   if(ptest<lo||ptest>hi){ptest=Math.min(hi,Math.max(lo,ptest))}
-  pp.value=ptest;
+  if(+pp.value!==ptest)pp.value=ptest;
   const at=v=>Math.min(100,Math.max(0,(v-lo)/(hi-lo)*100));
   const thumb=v=>`calc(${at(v)}% + ${(0.5-at(v)/100)*30}px)`;   // alinea con el centro del control
   const cut=infra?r.pstar:r.pfloor;

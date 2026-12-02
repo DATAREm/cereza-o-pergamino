@@ -16,7 +16,7 @@ El resto de las incertidumbres (flete, días de secado, costos, precio) se explo
 
 El árbol no estima los costos ni la ganancia de la central, ni fija su precio. Para eso harían falta sus costos y saber cómo se reparten los fletes y los costos de beneficio entre las fincas de su zona.
 
-De los 17 valores del árbol (las dos masas cuentan como uno), 6 tienen fuente, 3 son parciales, 3 son ejemplos y 5 no tienen dato público. Los costos de beneficio, recolección y producción vienen del informe de costos de producción de 2024 del Acuerdo Café, Bosque y Clima; las masas, de Cenicafé (Avances Técnicos 370). Los valores son de referencia para el ejercicio.
+De los 17 valores del árbol (las dos masas cuentan como uno), 6 tienen fuente, 3 son parciales, 3 son ejemplos y 5 no tienen dato público. El precio de la carga es el precio interno de referencia de la FNC del 1 dic 2026 ($2.070.000 con factor 94). Los costos de beneficio, recolección y producción vienen del informe de costos de producción de 2024 del Acuerdo Café, Bosque y Clima; las masas, de Cenicafé (Avances Técnicos 370). Los valores son de referencia para el ejercicio.
 
 La página incluye también el balance de masa de la carga (beneficio tradicional y Becolsub) y las emisiones de la cuna a la tostadora.
 
