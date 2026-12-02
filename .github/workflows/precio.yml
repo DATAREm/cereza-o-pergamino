@@ -2,8 +2,10 @@ name: Precio del café
 
 on:
   schedule:
-    - cron: "23 13 * * *"   # 8:23 a. m. en Bogotá
-    - cron: "23 21 * * *"   # 4:23 p. m. en Bogotá
+    # La FNC publica la tabla después del cierre de Nueva York.
+    - cron: "23 23 * * *"   # 6:23 p. m. en Bogotá
+    - cron: "23 3 * * *"    # 10:23 p. m. en Bogotá
+    - cron: "23 13 * * *"   # 8:23 a. m. en Bogotá, por si falló la noche anterior
   workflow_dispatch:
 
 permissions:
