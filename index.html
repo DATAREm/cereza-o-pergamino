@@ -100,7 +100,7 @@ a{color:var(--cen)}
 .bar .nums{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
 .bar .nums strong{color:var(--ink);font-weight:700}
 .bar .tag{font-size:13px;color:var(--mute);margin-left:auto}
-@media (max-width:640px){.bar{padding-block:7px}.verdict{font-size:15.5px}.bar .nums{font-size:13px;gap:2px 10px}.bar .tag{display:none}}
+@media (max-width:640px){.bar .nums{display:none}.bar{padding-block:7px}.verdict{font-size:15.5px}.bar .nums{font-size:13px;gap:2px 10px}.bar .tag{display:none}}
 
 /* resolver */
 .solve{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);grid-template-areas:"ctl main";gap:34px;align-items:start}
@@ -167,6 +167,36 @@ table.desg .src{font-size:12.5px;color:var(--mute);font-weight:400}
 table.desg tr.sub th,table.desg tr.sub td{border-top:1.5px solid var(--ink)}
 table.desg tr.pct th,table.desg tr.pct td{border-bottom:0;font-weight:700;color:var(--cen)}
 table.desg tr.tot th,table.desg tr.tot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:800;font-size:16.5px;color:var(--cen)}
+.inst{border:1px solid var(--rule);border-top:3px solid var(--ink);background:var(--soft);border-radius:0 0 10px 10px;padding:18px 18px 16px;margin:10px 0 26px;display:grid;gap:12px}
+.inst-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:6px 18px}
+.inst-q{font:700 17px var(--f-d);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inst-read{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.inst-read output{font:800 clamp(30px,4.4vw,44px)/1 var(--f-d);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.inst-read span{font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+.scale{position:relative;padding-block:26px 28px}
+.zones{position:absolute;left:0;right:0;top:50%;height:16px;transform:translateY(-50%);border-radius:8px;overflow:hidden;display:flex}
+.zones span{height:100%;display:block}
+.scale input[type=range]{-webkit-appearance:none;appearance:none;position:relative;z-index:2;width:100%;height:40px;margin:0;background:transparent;cursor:pointer}
+.scale input[type=range]::-webkit-slider-runnable-track{height:40px;background:transparent}
+.scale input[type=range]::-moz-range-track{height:40px;background:transparent}
+.scale input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:40px;border-radius:7px;background:var(--bg);border:3px solid var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.scale input[type=range]::-moz-range-thumb{width:24px;height:34px;border-radius:7px;background:var(--bg);border:3px solid var(--ink)}
+.scale input[type=range]:focus-visible{outline:3px solid var(--cen);outline-offset:4px;border-radius:8px}
+.tick-up,.tick-dn{position:absolute;left:0;right:0;height:24px;font-size:13px;color:var(--mute);pointer-events:none}
+.tick-up{top:0}.tick-dn{bottom:0}
+.tick-up i,.tick-dn i{position:absolute;white-space:nowrap;font-style:normal;transform:translateX(-50%)}
+.tick-up i::after{content:"";position:absolute;left:50%;top:19px;width:2px;height:18px;background:var(--ink)}
+.tick-dn i::before{content:"";position:absolute;left:50%;bottom:19px;width:2px;height:18px;background:var(--mute)}
+.tick-up b{color:var(--ink)}
+.zlab{display:flex;justify-content:space-between;gap:12px;font:700 12px var(--f-d);text-transform:uppercase;letter-spacing:.04em;margin-top:-6px}
+.inst-v{margin:0;font-size:19px;line-height:1.35;max-width:62ch}
+.inst-v b{font-family:var(--f-d)}
+.inst-ctl{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:end;border-top:1px solid var(--rule);padding-top:12px}
+.inst-ctl>div{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.inst-ctl .seg{align-self:flex-start}
+.inst-sc .lab{font-size:14px;color:var(--mute)}
+.inst .presets{margin:6px 0 0}
+.lv-foot a.more{font-size:14.5px;color:var(--ink)}
 table.cond{width:100%;border-collapse:collapse;font-size:15px;min-width:600px;margin-top:6px}
 table.cond th,table.cond td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--rule)}
 table.cond thead th{font:700 12.5px/1.2 var(--f-d);text-transform:uppercase;letter-spacing:.04em;color:var(--mute);border-bottom:2px solid var(--ink)}
@@ -224,14 +254,10 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
   <div class="exec">
     <h2 class="eh">Resumen ejecutivo</h2>
     <dl>
-      <div><dt>Qué es</dt><dd>Un análisis de punto de equilibrio con estructura de árbol de decisión, para una carga (125 kg de pergamino seco, 611 kg de cereza): vender la cereza a una central de beneficio o beneficiar, secar y vender pergamino. El único nodo de azar es la reliquidación; el resto de las incertidumbres se exploran con palancas.</dd></div>
-      <div><dt>Qué muestra</dt><dd>El precio por kilo de cereza que tendría que pagar la central para que al productor le dé igual: el valor de su café como pergamino, menos lo que le cuesta esperar el pago y beneficiar, más el flete de los 486 kg de más que pesa la cereza. Si la central paga menos, conviene beneficiar.</dd></div>
-      <div><dt>Liquidez o capacidad</dt><dd>Quien necesita la plata ya, o no tiene dónde secar en el pico de cosecha, vende el café húmedo el mismo día. Normalmente se paga el 50 % del precio de la carga, sin importar la humedad ni el factor. Es una condición del árbol: cambia el precio que tendría que pagar la central.</dd></div>
-      <div><dt>Infraestructura</dt><dd>Sin beneficiadero no hay decisión: vende cereza, y el piso del precio es lo que cuesta recogerla y transportarla.</dd></div>
-      <div><dt>Qué no hace</dt><dd>No estima la ganancia de la central ni fija su precio. Para eso habría que saber sus costos y cómo se reparten el flete y el costo de beneficio entre las fincas de su zona.</dd></div>
-      <div><dt>Lo que no sabemos</dt><dd>5 de los 17 valores no tienen dato público: la reliquidación, el factor promedio de la central y qué parte del beneficio es secado. Por eso la página da condiciones, no veredictos.</dd></div>
-      <div><dt>Fuera del modelo</dt><dd>Inversiones en maquinaria y en tiempo, la lluvia en el secado, el riesgo de no entregar el café con precio fijado, la mano de obra familiar no pagada, externalidades como las aguas mieles, y la aversión al riesgo.</dd></div>
-      <div><dt>Úsalo</dt><dd>Mueve los supuestos abajo, o <a href="#aporta">descarga el modelo</a> en Excel o Python y aporta un dato con su fuente.</dd></div>
+      <div><dt>Qué es</dt><dd>Un árbol de decisión para una carga de café (125 kg de pergamino seco, 611 kg de cereza): vender la cereza a una central de beneficio o beneficiar en la finca. Funciona como un análisis de punto de equilibrio.</dd></div>
+      <div><dt>Qué muestra</dt><dd>El precio por kilo de cereza con el que al productor le da igual, y si le conviene el que pague la central. Cambia con el flete, el costo de beneficiar, los días hasta cobrar y si tiene que vender el café húmedo.</dd></div>
+      <div><dt>Qué no hace</dt><dd>No estima la ganancia de la central ni fija su precio. Supone que el caficultor fija el precio por carga al recolectar y despulpar; los riesgos que eso deja por fuera están en los límites.</dd></div>
+      <div><dt>Lo que no sabemos</dt><dd>5 de los 17 valores no tienen dato público. Los valores son de referencia para el ejercicio: <a href="#aporta">descarga el modelo</a> y aporta un dato con su fuente.</dd></div>
     </dl>
   </div>
   <div class="inv" id="inv"></div>
@@ -263,28 +289,42 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
 <section class="band" id="resolver">
 <div class="wrap solve">
   <div class="main">
-    <h2>El resultado: cuándo beneficiar y cuándo vender a la central</h2>
-    <p style="max-width:72ch;font-size:16px">El árbol no da un veredicto: da el precio que tendría que pagar la central y las condiciones en las que el productor beneficia o vende. Cambian con el flete, el costo de beneficio y los días de secado de cada finca, así que un solo precio deja a unas fincas por encima y a otras por debajo.</p>
-    <div class="levers" id="levers">
-      <div class="lv-head"><h3>Palancas: arma tu escenario</h3><span>Se suman entre sí y mueven los mismos supuestos de la columna de <a href="#inputs">todos los supuestos</a>.</span></div>
-      <div class="presets" role="group" aria-label="Escenarios">
-        <button type="button" data-p="peq" title="Fincas de hasta 5 ha: beneficio COP 480 por kg de CPS y recolección COP 990 por kg de cereza">Finca pequeña <small class="src ok">Londoño 2024</small></button>
-        <button type="button" data-p="gra" title="Fincas de más de 10 ha: beneficio COP 940 por kg de CPS y recolección COP 1.269 por kg de cereza">Finca grande <small class="src ok">Londoño 2024</small></button>
-        <button type="button" data-p="fb" title="Flete de $50 por kg">Flete bajo <small class="src">ejemplo</small></button>
-        <button type="button" data-p="fa" title="Flete de $1.500 por kg">Flete alto <small class="src">ejemplo</small></button>
-        <button type="button" data-p="sr" title="Cobra el pergamino a los 2 días">Secado rápido <small class="src">ejemplo</small></button>
-        <button type="button" data-p="sl" title="Cobra el pergamino a los 30 días">Secado lento <small class="src">ejemplo</small></button>
-        <button type="button" data-p="liq" title="Necesita la plata ya o no tiene dónde secar, y vende el café húmedo">Vende húmedo <small class="src">condición</small></button>
-        <button type="button" data-p="noinf" title="La finca no tiene beneficiadero ni secado">Sin beneficiadero <small class="src">condición</small></button>
-        <button type="button" data-p="def" title="Vuelve a los valores de ejemplo">Valores de ejemplo</button>
+    <h2>¿Le conviene el precio que paga la central?</h2>
+    <p style="max-width:70ch;font-size:16px">Mueve el precio que paga la central por kilo de cereza. La franja muestra dónde conviene beneficiar y dónde vender cereza; el punto donde cambia es el precio con el que al productor le da igual.</p>
+    <div class="inst" id="inst">
+      <div class="inst-top">
+        <label for="pp" class="inst-q">Precio que paga la central por kg de cereza <span class="chip c-ej">ejemplo</span></label>
+        <div class="inst-read"><output id="pp-o" for="pp"></output><span id="pp-pct"></span></div>
       </div>
-      <div class="lv-segs" id="lv-segs"></div>
-      <div class="lv-grid" id="lv-grid"></div>
-      <div class="lv-foot"><button type="button" id="share">Copiar enlace de este escenario</button><span id="share-msg"></span></div>
+      <div class="scale">
+        <div class="tick-up" id="tick-up"></div>
+        <div class="zones" id="zones"></div>
+        <input type="range" id="pp" min="2500" max="5500" step="10" value="4000" aria-describedby="pp-v">
+        <div class="tick-dn" id="tick-dn"></div>
+      </div>
+      <div class="zlab" id="zlab"></div>
+      <p class="inst-v" id="pp-v"></p>
+      <div class="inst-ctl">
+        <div>Beneficiadero y secado<span class="seg" role="group" aria-label="Beneficiadero y secado"><button type="button" id="qinf-si" aria-pressed="true">Sí</button><button type="button" id="qinf-no" aria-pressed="false">No</button></span></div>
+        <div>¿Vende ya o no puede secar?<span class="seg" role="group" aria-label="Vender ya o no poder secar"><button type="button" id="qliq-no" aria-pressed="true">No: vende seco</button><button type="button" id="qliq-si" aria-pressed="false">Sí: vende húmedo</button></span></div>
+      </div>
+      <div class="inst-sc">
+        <span class="lab">Escenarios, se suman entre sí</span>
+        <div class="presets" role="group" aria-label="Escenarios">
+          <button type="button" data-p="peq" title="Fincas de hasta 5 ha: beneficio COP 480 por kg de CPS y recolección COP 990 por kg de cereza">Finca pequeña <small class="src ok">Londoño 2024</small></button>
+          <button type="button" data-p="gra" title="Fincas de más de 10 ha: beneficio COP 940 por kg de CPS y recolección COP 1.269 por kg de cereza">Finca grande <small class="src ok">Londoño 2024</small></button>
+          <button type="button" data-p="fb" title="Flete de $50 por kg">Flete bajo <small class="src">ejemplo</small></button>
+          <button type="button" data-p="fa" title="Flete de $1.500 por kg">Flete alto <small class="src">ejemplo</small></button>
+          <button type="button" data-p="sr" title="Cobra el pergamino a los 2 días">Secado rápido <small class="src">ejemplo</small></button>
+          <button type="button" data-p="sl" title="Cobra el pergamino a los 30 días">Secado lento <small class="src">ejemplo</small></button>
+          <button type="button" data-p="def" title="Vuelve a los valores de ejemplo">Valores de ejemplo</button>
+        </div>
+      </div>
+      <div class="lv-foot"><button type="button" id="share">Copiar enlace de este escenario</button><a class="more" href="#inputs">Todos los supuestos, con su fuente</a><span id="share-msg"></span></div>
     </div>
     <div id="conds"></div>
     <h2 style="margin-top:38px">El árbol resuelto</h2>
-    <p style="max-width:70ch;font-size:16px">Con el precio que tendría que pagar la central, las dos ramas valen lo mismo. Con <b>Probar un precio</b> en las palancas, el árbol decide: la rama que gana va en color y la otra lleva dos rayas.</p>
+    <p style="max-width:70ch;font-size:16px">Con el precio que elegiste arriba. La rama que gana va en color y la otra lleva dos rayas.</p>
     <div class="scroll tree"><svg id="tree" role="img" viewBox="0 0 980 600" aria-label="Árbol de decisión resuelto"></svg></div>
     <div class="legend">
       <span>■ decisión del caficultor</span><span>● azar</span><span>◆ condición: beneficiadero; vender ya o no poder secar</span><span>◀ resultado, en pesos de hoy por carga</span><span>E(V) = valor esperado</span>
@@ -299,7 +339,7 @@ summary{cursor:pointer;font-weight:600;font-size:15.5px}
     <details class="sub" style="margin-top:30px">
       <summary>Qué variables deciden: sensibilidad de cada supuesto</summary>
     
-    <p style="max-width:72ch;font-size:16px">Cada barra muestra cuánto cambia el precio que tendría que pagar la central cuando una variable recorre su rango y las demás se quedan quietas. Con un precio de prueba, las barras que lo cruzan pueden cambiar la decisión por sí solas. Los rangos también son de ejemplo.</p>
+    <p style="max-width:72ch;font-size:16px">Cada barra muestra cuánto cambia el precio que tendría que pagar la central cuando una variable recorre su rango y las demás se quedan quietas. Las barras que cruzan el precio que elegiste pueden cambiar la decisión por sí solas. Los rangos también son de ejemplo.</p>
     <div class="axis"><span></span><div><span id="ax-l">← precio más bajo</span><span id="ax-r">precio más alto →</span></div><span></span></div>
     <div class="tor" id="tor"></div>
     </details>
@@ -347,7 +387,7 @@ Utilidad del productor: U_r = E(V_r) − C_p</pre>
   </div>
   <div>
     <h2>Las condiciones, despejadas</h2>
-    <p style="font-size:16px">Para un precio de prueba p, con k = ρ · r · δ(t_R). Todas tienen forma cerrada.</p>
+    <p style="font-size:16px">Para el precio p que paga la central, con k = ρ · r · δ(t_R). Todas tienen forma cerrada.</p>
 <pre class="fx">Desglose de p*, por kg de cereza
   seco:   p* = [P(FR_j) − L − C_b + v_N + 486,25 · c]
                / [611,25 · (1 + k)]
@@ -563,8 +603,9 @@ const fmtIn=(D,v)=>fmtIn0(D,v);
 const pk=v=>'$'+g3(v);               // precio por kg de cereza
 const kg=v=>pk(v)+' por kg';
 
-let X={}, infra=true, liq=false, ptest=null;
-const reset=()=>{DEF.forEach(D=>X[D.id]=D.v);infra=true;liq=false;ptest=null};
+const PDEF=4000;   // precio de ejemplo por kg de cereza
+let X={}, infra=true, liq=false, ptest=PDEF;
+const reset=()=>{DEF.forEach(D=>X[D.id]=D.v);infra=true;liq=false;ptest=PDEF};
 reset();
 
 function model(x0,inf,lq){
@@ -614,8 +655,6 @@ const inBox=document.getElementById('inputs');
 let html='';
 ['m','t','f','c','u'].forEach(g=>{
   html+=`<fieldset><legend>${GR[g][0]}${GR[g][1]?`<small>${GR[g][1]}</small>`:''}</legend>`;
-  if(g==='f') html+=`<div class="in"><label>¿La finca tiene beneficiadero y secado? <i>◆</i></label><span></span><div class="seg" role="group" aria-label="Infraestructura"><button type="button" id="inf-si" aria-pressed="true">Sí</button><button type="button" id="inf-no" aria-pressed="false">No</button></div><div class="meta"><span>Sin beneficiadero, la rama finca no existe y el piso del precio es recoger y transportar.</span></div></div>
-   <div class="in"><label>¿Necesita vender ya o no tiene dónde secar? <i>◆</i></label><span></span><div class="seg" role="group" aria-label="Liquidez"><button type="button" id="liq-no" aria-pressed="true">No: vende seco</button><button type="button" id="liq-si" aria-pressed="false">Sí: vende húmedo</button></div><div class="meta"><span>Quien necesita la plata, o no tiene capacidad de secado en el pico de cosecha, vende el café húmedo el mismo día.</span></div></div>`;
   DEF.filter(D=>D.g===g).forEach(D=>{
     html+=`<div class="in"><label for="x-${D.id}">${D.l}<i>${D.sym}</i></label><output id="o-${D.id}" for="x-${D.id}"></output>
       <input type="range" id="x-${D.id}" min="${D.min}" max="${D.max}" step="${D.step}" value="${D.v}">
@@ -628,23 +667,14 @@ const cnt={ok:1,part:0,ej:0,no:0};DEF.forEach(D=>cnt[D.st]++);
 document.getElementById('inv').innerHTML=`<span>De ${DEF.length+1} valores del árbol:</span>`+['ok','part','ej','no'].map(k=>`<span><span class="chip ${ST[k][1]}">${ST[k][0]}</span> ${cnt[k]}</span>`).join('')+`<span>(incluye las masas de 611 kg de cereza y 246 kg de húmedo, que cuentan como uno)</span>`;
 
 const press=(a,b,on)=>{document.getElementById(a).setAttribute('aria-pressed',on);document.getElementById(b).setAttribute('aria-pressed',!on)};
-const QK=['c','Cb','d','pm','i','Crec','FRj'];
-document.getElementById('lv-segs').innerHTML=`<div>Beneficiadero y secado<span class="seg" role="group" aria-label="Infraestructura"><button type="button" id="qinf-si" aria-pressed="true">Sí</button><button type="button" id="qinf-no" aria-pressed="false">No</button></span></div>
- <div>¿Vende ya o no puede secar?<span class="seg" role="group" aria-label="Liquidez"><button type="button" id="qliq-no" aria-pressed="true">No: seco</button><button type="button" id="qliq-si" aria-pressed="false">Sí: húmedo</button></span></div>
- <div>Precio de la central<span class="seg" role="group" aria-label="Precio de la central"><button type="button" id="qp-ind" aria-pressed="true">El que tendría que pagar</button><button type="button" id="qp-test" aria-pressed="false">Probar un precio</button></span></div>`;
-document.getElementById('lv-grid').innerHTML=`<div class="in" id="q-pt-box" hidden><label for="q-pt">Precio que ofrece la central, por kg de cereza<i>p</i></label><output id="qo-pt" for="q-pt"></output><input type="range" id="q-pt" min="1000" max="5500" step="10" value="4200"></div>`+
-  QK.map(id=>{const D=DEF.find(d=>d.id===id);return `<div class="in"><label for="q-${id}">${D.l}<i>${D.sym}</i></label><output id="qo-${id}" for="q-${id}"></output><input type="range" id="q-${id}" min="${D.min}" max="${D.max}" step="${D.step}" value="${D.v}"></div>`}).join('');
-const syncInputs=()=>{DEF.forEach(D=>{document.getElementById('x-'+D.id).value=X[D.id]});QK.forEach(id=>{document.getElementById('q-'+id).value=X[id]});if(ptest)document.getElementById('q-pt').value=ptest};
+const pp=document.getElementById('pp');
+const syncInputs=()=>{DEF.forEach(D=>{document.getElementById('x-'+D.id).value=X[D.id]})};
 DEF.forEach(D=>{const el=document.getElementById('x-'+D.id);el.addEventListener('input',()=>{X[D.id]=+el.value;render()})});
-QK.forEach(id=>{const el=document.getElementById('q-'+id);el.addEventListener('input',()=>{X[id]=+el.value;document.getElementById('x-'+id).value=el.value;render()})});
-document.getElementById('q-pt').addEventListener('input',e=>{ptest=+e.target.value;render()});
-const setTest=on=>{if(on){ptest=Math.round(model(X,infra).pstar/10)*10;document.getElementById('q-pt').value=ptest}else ptest=null;render()};
-document.getElementById('qp-ind').addEventListener('click',()=>setTest(false));
-document.getElementById('qp-test').addEventListener('click',()=>setTest(true));
+pp.addEventListener('input',()=>{ptest=+pp.value;render()});
 const setInfra=v=>{infra=v;render()};
 const setLiq=v=>{liq=v;render()};
-['liq','qliq'].forEach(p=>{document.getElementById(p+'-si').addEventListener('click',()=>setLiq(true));document.getElementById(p+'-no').addEventListener('click',()=>setLiq(false))});
-['inf','qinf'].forEach(p=>{document.getElementById(p+'-si').addEventListener('click',()=>setInfra(true));document.getElementById(p+'-no').addEventListener('click',()=>setInfra(false))});
+['qliq'].forEach(p=>{document.getElementById(p+'-si').addEventListener('click',()=>setLiq(true));document.getElementById(p+'-no').addEventListener('click',()=>setLiq(false))});
+['qinf'].forEach(p=>{document.getElementById(p+'-si').addEventListener('click',()=>setInfra(true));document.getElementById(p+'-no').addEventListener('click',()=>setInfra(false))});
 const PRE={peq:{Cb:60000,Crec:990},gra:{Cb:117500,Crec:1269},fb:{c:50},fa:{c:1500},sr:{d:2},sl:{d:30},liq:{liq:true},noinf:{infra:false}};
 document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{
   const k=b.dataset.p;
@@ -652,9 +682,9 @@ document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('clic
   syncInputs();render()}));
 document.getElementById('reset').addEventListener('click',()=>{reset();syncInputs();render()});
 /* escenario en el enlace */
-const toHash=()=>{const a=[];DEF.forEach(D=>{if(X[D.id]!==D.v)a.push(D.id+'='+X[D.id])});if(!infra)a.push('benef=no');if(liq)a.push('liquidez=si');if(ptest)a.push('p='+ptest);return a.join('&')};
+const toHash=()=>{const a=[];DEF.forEach(D=>{if(X[D.id]!==D.v)a.push(D.id+'='+X[D.id])});if(!infra)a.push('benef=no');if(liq)a.push('liquidez=si');if(ptest!==PDEF)a.push('p='+ptest);return a.join('&')};
 const fromHash=()=>{try{const h=decodeURIComponent(location.hash.slice(1));if(!h)return;h.split('&').forEach(kv=>{const [k,v]=kv.split('=');const D=DEF.find(d=>d.id===k);
-  if(D&&isFinite(+v))X[k]=Math.min(D.max,Math.max(D.min,+v));else if(k==='benef')infra=v!=='no';else if(k==='liquidez')liq=v==='si';else if(k==='p'&&isFinite(+v))ptest=Math.min(5500,Math.max(1000,+v))});syncInputs()}catch(e){}};
+  if(D&&isFinite(+v))X[k]=Math.min(D.max,Math.max(D.min,+v));else if(k==='benef')infra=v!=='no';else if(k==='liquidez')liq=v==='si';else if(k==='p'&&isFinite(+v))ptest=Math.min(8000,Math.max(500,Math.round(+v)))});syncInputs()}catch(e){}};
 document.getElementById('share').addEventListener('click',async()=>{
   const h=toHash(),url=location.href.split('#')[0]+(h?'#'+h:'');const msg=document.getElementById('share-msg');
   try{await navigator.clipboard.writeText(url);msg.textContent='Enlace copiado.'}catch(e){msg.innerHTML=`<input readonly value="${url}" aria-label="Enlace del escenario" onfocus="this.select()">`}});
@@ -678,7 +708,7 @@ function drawTree(r){
     if(l2)o+=`<text x="${xm+8}" y="${y2-8}" class="m">${l2}</text>`;
   };
   const x=X;
-  edge(Xn.root,y0,Xn.n2,yA,actA,'var(--cen)','Vender cereza a la central',`a ${kg(r.p)}${r.test?', precio de prueba':', el que tendría que pagar'} · pago ${mil(r.PA)} − flete ${mil(r.Fcer)}`,!actA);
+  edge(Xn.root,y0,Xn.n2,yA,actA,'var(--cen)','Vender cereza a la central',`a ${kg(r.p)}${r.test?', precio elegido':', el que tendría que pagar'} · pago ${mil(r.PA)} − flete ${mil(r.Fcer)}`,!actA);
   edge(Xn.n2,yA,Xn.leaf,yA1,actA,'var(--cen)',`Hay reliquidación · ${dc(x.rho,2)}`,`${smil(r.Rh)} hoy, a ${x.tR} días`,false,true);
   edge(Xn.n2,yA,Xn.leaf,yA2,actA,'var(--cen)',`No hay reliquidación · ${dc(1-x.rho,2)}`,'',false,true);
   edge(Xn.root,y0,Xn.n1,yB,actB,'var(--fin)','Beneficiar',infra?'despulpa, fermenta y lava':'',!actB);
@@ -736,7 +766,7 @@ function result(r){
   const row=(v,fin,cen,today)=>`<tr><th scope="row">${v}</th><td>${fin}</td><td>${cen}</td><td>${today}</td></tr>`;
   let t=`<h3 class="rh">Las condiciones</h3><div class="scroll"><table class="cond"><thead><tr><th></th><th class="cf">Beneficia si</th><th class="cc">Vende a la central si</th><th>Con los valores de hoy</th></tr></thead><tbody>`;
   t+=row('Beneficiadero y secado','tiene, y se cumple al menos una condición de abajo','no tiene, o tiene y se cumplen todas','tiene');
-  t+=row('Pago de la central por kg de cereza',`menos de <b>${kg(r.pstar)}</b>`,`<b>${kg(r.pstar)}</b> o más`,r.test?hoy(kg(r.p)+' (prueba)',r.winA?'cen':'fin'):'no es público');
+  t+=row('Pago de la central por kg de cereza',`menos de <b>${kg(r.pstar)}</b>`,`<b>${kg(r.pstar)}</b> o más`,r.test?hoy(kg(r.p),r.winA?'cen':'fin'):'no es público');
   if(r.test){
     t+=row('Flete por kg de café',r.cs<=0?'cualquiera':`más de <b>$${g3(r.cs)}</b>`,r.cs<=0?'ninguno':`<b>$${g3(r.cs)}</b> o menos`,hoy('$'+g3(x.c),r.winA?'cen':'fin'));
     t+=row(liq?'Costo de beneficiar en la finca, por carga':'Costo de beneficiar y secar en la finca, por carga',r.cbs<=0?'ninguno':`menos de <b>${mil(r.cbs)}</b>`,r.cbs<=0?'cualquiera':`<b>${mil(r.cbs)}</b> o más`,hoy(mil(x.Cb),r.winA?'cen':'fin'));
@@ -744,7 +774,7 @@ function result(r){
     t+=row('Días hasta cobrar el pergamino',dtxt[0],dtxt[1],hoy(x.d+' días',r.winA?'cen':'fin'));}
     else t+=row('Pago por el café húmedo, % del precio de la carga',`más de <b>${dc(Math.max(0,r.pms),0)} %</b>`,`<b>${dc(Math.max(0,r.pms),0)} %</b> o menos`,hoy(x.pm+' %',r.winA?'cen':'fin'));
   }
-  t+=`</tbody></table></div><p class="cap">${r.test?`Con el precio de prueba de ${kg(r.p)}. Cada fila deja las demás como están.`:'Para ver con qué flete, costo de beneficio y días cambia la decisión, usa <b>Probar un precio</b> en las palancas.'}</p>`;
+  t+=`</tbody></table></div><p class="cap">${r.test?`Con el precio elegido, ${kg(r.p)}. Cada fila deja las demás como están.`:'Para ver con qué flete, costo de beneficio y días cambia la decisión, usa <b>Probar un precio</b> en las palancas.'}</p>`;
   const S=r.P(x.FRj)-r.P(x.FRbar);
   const hb=r.EVmoj>r.EVseco;
   t+=`<div class="thr"><div class="th"><h3>¿Húmedo o seco?</h3><span class="big">${hb?'Húmedo':'Seco'}, por ${mil(Math.abs(r.EVseco-r.EVmoj))}</span><p>Vender húmedo al ${x.pm} % del precio deja ${mil(r.EVmoj)} por carga; esperar ${x.d} días y vender seco, ${mil(r.EVseco)}. Para igualar al seco, el comprador tendría que pagar el ${dc(r.pmstar,1)} % del precio de la carga. ${r.ihs===null?'':r.ihs===0?'El húmedo le gana al seco con cualquier tasa.':r.ihs===Infinity?'El húmedo no le gana al seco con ninguna tasa.':`El húmedo le gana al seco si el dinero le cuesta más de ${dc(r.ihs,0)} % al año (${dc((Math.pow(1+r.ihs/100,1/12)-1)*100,1)} % al mes).`}${hb?'':' Si no, se explica porque no puede esperar o no tiene dónde secar.'}</p></div>`+
@@ -776,24 +806,45 @@ function tornado(){
     } else seg=`<div class="seg2" style="left:${sx(a)}%;width:${Math.max(0.6,sx(b)-sx(a))}%;background:var(--mute)"></div>`;
     return `<div class="trow" title="${r.D.l}: de ${loTxt} a ${hiTxt}, el precio va de ${kg(r.lo)} a ${kg(r.hi)}"><span>${r.D.l} <b style="font-family:var(--f-d);font-size:12.5px;color:var(--mute)">${r.D.sym}</b>${flip?' <span class="flip">· cambia la decisión</span>':''}</span>
       <div class="track">${seg}${pt?`<div class="z" style="left:calc(${sx(pt)}% - 1px)"></div>`:''}<div class="base" style="left:calc(${sx(base)}% - 1px)"></div></div>
-      <span class="rng">${loTxt} → ${hiTxt}</span></div>`}).join('')+`<p class="cap">${infra?'Precio de indiferencia, p*':'Piso del precio'}, en pesos por kg de cereza. El precio de la carga no aparece: mueve el precio y el valor del café casi en la misma proporción. Línea gris: los valores actuales (${kg(base)}).${pt?` Línea gruesa: el precio de prueba (${kg(pt)}). A su izquierda, la central paga más que p* y el productor vende; a su derecha, beneficia.`:' Con <b>Probar un precio</b>, las barras muestran de qué lado queda la decisión.'}</p>`;
+      <span class="rng">${loTxt} → ${hiTxt}</span></div>`}).join('')+`<p class="cap">${infra?'Precio de indiferencia, p*':'Piso del precio'}, en pesos por kg de cereza. El precio de la carga no aparece: mueve el precio y el valor del café casi en la misma proporción. Línea gris: los valores actuales (${kg(base)}).${pt?` Línea gruesa: el precio elegido (${kg(pt)}). A su izquierda, la central paga más que p* y el productor vende; a su derecha, beneficia.`:' Con <b>Probar un precio</b>, las barras muestran de qué lado queda la decisión.'}</p>`;
+}
+
+/* ---------- instrumento del precio ---------- */
+function instrument(r){
+  const V=r.PB/MC;                                  // valor del café como pergamino, por kg de cereza
+  const lo=Math.floor((infra?0.7:0.2)*V/100)*100, hi=Math.ceil(1.12*V/100)*100;
+  pp.min=lo;pp.max=hi;
+  if(ptest<lo||ptest>hi){ptest=Math.min(hi,Math.max(lo,ptest))}
+  pp.value=ptest;
+  const at=v=>Math.min(100,Math.max(0,(v-lo)/(hi-lo)*100));
+  const thumb=v=>`calc(${at(v)}% + ${(0.5-at(v)/100)*30}px)`;   // alinea con el centro del control
+  const cut=infra?r.pstar:r.pfloor;
+  const cL=infra?'var(--fin)':'var(--cut)', cR='var(--cen)';
+  document.getElementById('zones').innerHTML=`<span style="width:${at(cut)}%;background:${cL}"></span><span style="flex:1;background:${cR}"></span>`;
+  document.getElementById('tick-up').innerHTML=`<i style="left:${thumb(cut)}">${infra?'da igual':'piso'} <b>${pk(cut)}</b></i>`;
+  document.getElementById('tick-dn').innerHTML=infra?`<i style="left:${thumb(V)}">valor como pergamino ${pk(V)}</i>`:'';
+  document.getElementById('zlab').innerHTML=infra?`<span style="color:var(--fin)">← conviene beneficiar</span><span style="color:var(--cen)">conviene vender cereza →</span>`:`<span style="color:var(--mute)">← no cubre recoger y transportar</span><span style="color:var(--cen)">cubre →</span>`;
+  document.getElementById('pp-o').textContent=pk(ptest);
+  document.getElementById('pp-pct').textContent=`por kg · ${dc(ptest/V*100,1)} % del valor de tu café como pergamino`;
+  const d=Math.abs(r.EVA-(infra?r.EVB:r.Rec));
+  document.getElementById('pp-v').innerHTML=infra
+    ?(r.winA?`Con este precio, <b style="color:var(--cen)">vende cereza a la central</b>: le deja ${mil(d)} más por carga que ${liq?'vender el café húmedo':'beneficiar y vender seco'}.`
+            :`Con este precio, <b style="color:var(--fin)">${liq?'beneficia y vende el café húmedo':'beneficia y vende seco'}</b>: le deja ${mil(d)} más por carga que vender cereza.`)
+    :`Sin beneficiadero no hay decisión: <b style="color:var(--cen)">vende cereza</b>. ${ptest>=r.pfloor?`Este precio cubre recoger y transportar, con ${mil(d)} por carga de margen.`:`Este precio no cubre recoger y transportar: le faltan ${mil(d)} por carga.`}`;
 }
 
 /* ---------- render ---------- */
 function render(){
   DEF.forEach(D=>document.getElementById('o-'+D.id).textContent=fmtIn(D,X[D.id]));
-  QK.forEach(id=>document.getElementById('qo-'+id).textContent=fmtIn(DEF.find(d=>d.id===id),X[id]));
-  press('inf-si','inf-no',infra);press('qinf-si','qinf-no',infra);press('liq-si','liq-no',liq);press('qliq-si','qliq-no',liq);press('qp-ind','qp-test',!ptest);
-  document.getElementById('q-pt-box').hidden=!ptest;if(ptest)document.getElementById('qo-pt').textContent='$'+g3(ptest);
+  press('qinf-si','qinf-no',infra);press('qliq-si','qliq-no',liq);
   try{const h=toHash();history.replaceState(null,'',location.pathname+location.search+(h?'#'+h:''))}catch(e){}
   document.getElementById('share-msg').textContent='';
   const r=model(X,infra);
-  const V=document.getElementById('verdict');
-  if(r.test&&infra) V.innerHTML=`A ${kg(r.p)} de cereza: <b style="color:var(${r.winA?'--cen':'--fin'})">${r.winA?'vende a la central':'beneficia'}</b>, por ${mil(Math.abs(r.EVA-r.EVB))} por carga`;
-  else if(r.test) V.innerHTML=`Sin beneficiadero, a ${kg(r.p)}: <b style="color:var(--cen)">vende cereza</b>, ${r.p>=r.pfloor?'por encima':'por debajo'} del piso de ${kg(r.pfloor)}`;
-  else if(infra) V.innerHTML=`${liq?'Vende húmedo':'Beneficia'} si la central paga menos del <b style="color:var(--cen)">${dc(r.pstar/(r.PB/MC)*100,1)} %</b> del valor de su café como pergamino`;
-  else V.innerHTML=`Sin beneficiadero vende cereza; su piso es <b style="color:var(--cen)">${kg(r.pfloor)}</b>: recoger y transportar`;
-  document.getElementById('nums').innerHTML=`<span>Con este escenario:</span>${infra?`<span>tendría que pagar <strong>${kg(r.pstar)}</strong> (${dc(r.pstar/(r.PB/MC)*100,1)} % del valor)</span>`:''}<span>piso sin beneficiadero <strong>${kg(r.pfloor)}</strong></span>${r.test?`<span>central <strong>${mil(r.EVA)}</strong></span>${infra?`<span>finca <strong>${mil(r.EVB)}</strong></span>`:''}`:''}`;
+  instrument(r);
+  const V=document.getElementById('verdict'), pc=v=>dc(v/(r.PB/MC)*100,1)+' %';
+  if(infra) V.innerHTML=`A ${kg(r.p)}: <b style="color:var(${r.winA?'--cen':'--fin'})">${r.winA?'vende cereza a la central':liq?'beneficia y vende húmedo':'beneficia y vende seco'}</b>, ${mil(Math.abs(r.EVA-r.EVB))} más por carga`;
+  else V.innerHTML=`Sin beneficiadero, a ${kg(r.p)}: <b style="color:var(--cen)">vende cereza</b>, ${r.p>=r.pfloor?'por encima':'por debajo'} del piso`;
+  document.getElementById('nums').innerHTML=infra?`<span>da igual en <strong>${kg(r.pstar)}</strong> (${pc(r.pstar)} del valor como pergamino)</span><span>central <strong>${mil(r.EVA)}</strong> · finca <strong>${mil(r.EVB)}</strong> por carga</span>`:`<span>piso: recoger y transportar <strong>${kg(r.pfloor)}</strong></span>`;
   document.getElementById('conds').innerHTML=result(r);
   drawTree(r);
   document.getElementById('steps').innerHTML=`<b>Cómo se resolvió</b><ol>
@@ -802,7 +853,7 @@ function render(){
    <li>${liq?'Necesita vender ya o no puede secar: vende húmedo':'Puede esperar y secar: vende seco'}. E(V) finca = <b class="num">${mil(r.EVB)}</b>.`:`Sin beneficiadero, la referencia es recoger la cereza: $${g3(X.Crec)} × 611 kg = ${mil(r.Rec)}.`}</li>
    <li>E(V) central a un pago p por kg = 611 · p − flete $${g3(X.c)} × 611 kg + ${dc(X.rho,2)} × ${dc(X.r,1)} % del pago, descontado a ${X.tR} días.</li>
    <li>Igualando las dos: ${infra?'p*':'piso'} = <b class="num">${kg(infra?r.pstar:r.pfloor)}</b> de cereza.</li>
-   ${r.test?`<li>Precio de prueba, ${kg(r.p)}: E(V) central = ${mil(r.PA)} − ${mil(r.Fcer)} + ${dc(X.rho,2)} × ${mil(r.Rh)} = <b class="num">${mil(r.EVA)}</b>.${infra?` Gana <b>${r.winA?'vender a la central':'beneficiar'}</b>.`:''}</li>`:''}
+   ${r.test?`<li>Precio elegido, ${kg(r.p)}: E(V) central = ${mil(r.PA)} − ${mil(r.Fcer)} + ${dc(X.rho,2)} × ${mil(r.Rh)} = <b class="num">${mil(r.EVA)}</b>.${infra?` Gana <b>${r.winA?'vender a la central':'beneficiar'}</b>.`:''}</li>`:''}
    <li>Utilidad del productor${r.test?'':' en el precio de indiferencia'}, restando ${mil(X.Cp)} de costo de producir la cereza: central ${mil(r.UA)}${infra?`; finca ${mil(r.UB)}`:''}.</li></ol>`;
   const actA=r.test?r.winA:true, actB=infra&&(r.test?!r.winA:true);
   const rows=[['Central','Hay reliquidación',X.rho,r.A1,actA],['Central','No hay reliquidación',1-X.rho,r.A2,actA]].concat(infra?[['Finca',`Seca y vende CPS a los ${X.d} días`,'—',r.EVseco,actB&&!liq],['Finca',`Vende húmedo al ${X.pm} % el mismo día`,'—',r.EVmoj,actB&&liq]]:[['Finca','No disponible','—',null,false]]);
