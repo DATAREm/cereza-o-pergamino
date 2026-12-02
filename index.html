@@ -145,7 +145,10 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .lv-head a{color:inherit}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
 .presets button{font:600 13.5px var(--f-t);border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
-.presets button:hover{background:var(--ink);color:var(--bg)}
+.presets button:hover{background:var(--soft)}
+.presets button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.presets button.on::before{content:"✓ ";font-weight:800}
+.presets button.on small.src,.presets button.on small.src.ok{color:inherit;opacity:.85}
 .lv-segs{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:end}
 .lv-segs>div{display:flex;flex-direction:column;font-size:13.5px;color:var(--mute)}
 .lv-segs .seg{align-self:flex-start}
@@ -694,8 +697,12 @@ const setLiq=v=>{liq=v;render()};
 const PRE={peq:{Cb:60000,Crec:990},gra:{Cb:117500,Crec:1269},fb:{c:50},fa:{c:1500},sr:{d:2},sl:{d:30},liq:{liq:true},noinf:{infra:false}};
 document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{
   const k=b.dataset.p;
-  if(k==='def')reset(); else Object.entries(PRE[k]).forEach(([id,v])=>{if(id==='infra')infra=v;else if(id==='liq')liq=v;else X[id]=v});
+  if(k==='def')reset();
+  else if(preOn(k)) Object.keys(PRE[k]).forEach(id=>{X[id]=DEF.find(d=>d.id===id).v});   // oprimir de nuevo lo apaga
+  else Object.entries(PRE[k]).forEach(([id,v])=>{if(id==='infra')infra=v;else if(id==='liq')liq=v;else X[id]=v});
   syncInputs();render()}));
+function preOn(k){return k==='def'?DEF.every(D=>X[D.id]===D.v)&&infra&&!liq:Object.entries(PRE[k]).every(([id,v])=>id==='infra'?infra===v:id==='liq'?liq===v:X[id]===v)}
+function marcarEscenarios(){document.querySelectorAll('.presets button').forEach(b=>{const on=preOn(b.dataset.p);b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)})}
 document.getElementById('reset').addEventListener('click',()=>{reset();syncInputs();render()});
 /* escenario en el enlace */
 const toHash=()=>{const a=[];DEF.forEach(D=>{if(X[D.id]!==D.v)a.push(D.id+'='+X[D.id])});if(!infra)a.push('benef=no');if(liq)a.push('liquidez=si');if(ptest!==PDEF)a.push('p='+ptest);return a.join('&')};
@@ -853,7 +860,7 @@ function instrument(r){
 /* ---------- render ---------- */
 function render(){
   DEF.forEach(D=>document.getElementById('o-'+D.id).textContent=fmtIn(D,X[D.id]));
-  press('qinf-si','qinf-no',infra);press('qliq-si','qliq-no',liq);
+  press('qinf-si','qinf-no',infra);press('qliq-si','qliq-no',liq);marcarEscenarios();
   try{const h=toHash();history.replaceState(null,'',location.pathname+location.search+(h?'#'+h:''))}catch(e){}
   document.getElementById('share-msg').textContent='';
   const r=model(X,infra);
