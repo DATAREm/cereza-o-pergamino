@@ -31,6 +31,10 @@ La página incluye también el balance de masa de la carga (beneficio tradiciona
 
 La página, el Excel y el script dan el mismo resultado. Si cambias uno, cambia los tres.
 
+## Precio del día
+
+Una tarea de GitHub Actions (`.github/workflows/precio.yml`) lee dos veces al día la tabla del precio interno de referencia de la FNC, saca el precio de la carga con factor 94 y la pendiente por punto de factor, y los guarda en `precio.json`, `supuestos.csv` y `modelo.xlsx`. La página lee `precio.json` al abrir. Si la tabla no se puede leer o los valores no cuadran, la tarea falla sin cambiar nada y la página sigue con el último precio válido. El script es `scripts/actualizar_precio.py`.
+
 ## Cómo aportar
 
 - **Un dato con fuente:** abre un issue con la plantilla *Aportar un dato*.
