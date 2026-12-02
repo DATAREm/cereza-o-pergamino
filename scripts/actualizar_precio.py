@@ -42,13 +42,21 @@ def texto_pdf(datos):
 
 def leer(texto):
     t = texto.replace("\xa0", " ")
-    # fecha: "01 de diciembre de 2026"
-    m = re.search(r"(\d{1,2})\s+de\s+([A-Za-zñÑ]+)\s+(?:de|del)\s+(\d{4})", t, re.I)
-    if not m or m.group(2).lower() not in MESES:
+    # fecha: "Diciembre 01 / 2026" (formato de la FNC) o "01 de diciembre de 2026"
+    fecha = None
+    for m in re.finditer(r"([A-Za-zñÑ]+)\s+(\d{1,2})\s*/\s*(\d{4})", t):
+        if m.group(1).lower() in MESES:
+            fecha = dt.date(int(m.group(3)), MESES[m.group(1).lower()], int(m.group(2)))
+            break
+    if not fecha:
+        m = re.search(r"(\d{1,2})\s+de\s+([A-Za-zñÑ]+)\s+(?:de|del)\s+(\d{4})", t, re.I)
+        if m and m.group(2).lower() in MESES:
+            fecha = dt.date(int(m.group(3)), MESES[m.group(2).lower()], int(m.group(1)))
+    if not fecha:
         raise ValueError("No encontré la fecha de la tabla.")
-    fecha = dt.date(int(m.group(3)), MESES[m.group(2).lower()], int(m.group(1)))
-    # precio interno de referencia
-    m = re.search(r"referencia[\s\S]{0,200}?(" + MILLONES.pattern + ")", t, re.I)
+    # precio interno de referencia: "... pergamino seco FR 94 2,070,000 COP"
+    m = (re.search(r"FR\s*94\s+(" + MILLONES.pattern + ")", t)
+         or re.search(r"referencia[\s\S]{0,300}?(" + MILLONES.pattern + ")", t, re.I))
     if not m:
         raise ValueError("No encontré el precio interno de referencia.")
     ref = num(m.group(1))
