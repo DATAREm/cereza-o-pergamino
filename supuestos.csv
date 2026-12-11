@@ -1,8 +1,8 @@
 id,simbolo,descripcion,valor_ejemplo,unidad,estado,fuente_o_nota,rango_bajo,rango_alto
 Mc,M_c,Kilos de cereza por carga de 125 kg de pergamino seco,611.25,kg,con fuente,"Cenicafé, Avances Técnicos 370: 4,89 kg de cereza por kg de pergamino seco, cereza sin seleccionar",,
 Mh,M_h,Kilos de café húmedo (lavado) por carga,246.25,kg,con fuente,"Cenicafé, Avances Técnicos 370: 1,97 kg de café lavado por kg de pergamino seco, cereza sin seleccionar",,
-P94,P₉₄,"Precio de una carga de pergamino, factor 94",2163000,$,con fuente,FNC. precio interno de referencia del 9 dic 2026: $2.163.000 por carga con factor 94. Se actualiza a diario.,1800000,2600000
-s,s,Cambio del precio por punto de factor,0.526,%,con fuente,Pendiente de la tabla de la FNC del 9 dic 2026. de factor 88 ($2.231.375) a 100 ($2.094.875).,0.4,1.0
+P94,P₉₄,"Precio de una carga de pergamino, factor 94",2180000,$,con fuente,FNC. precio interno de referencia del 10 dic 2026: $2.180.000 por carga con factor 94. Se actualiza a diario.,1800000,2600000
+s,s,Cambio del precio por punto de factor,0.53,%,con fuente,Pendiente de la tabla de la FNC del 10 dic 2026. de factor 88 ($2.249.500) a 100 ($2.110.875).,0.4,1.0
 FRj,FR_j,Factor de rendimiento de tu café,92,factor,ejemplo,Campo y selección.,89,95
 i,i,Tasa de descuento anual,15.25,%,parcial,"Tasa de intervención del Banco de la República (12,25 %, vigente desde el 3 nov 2026) más 3 puntos. Máximo 20 %. Descuenta la espera del pergamino y la reliquidación.",5,20
 c,c,Flete por kg de café,200,$/kg,ejemplo,"El mismo por kg de pergamino, café húmedo o cereza. Rango del ejercicio: $50 a $1.500 por kg.",50,1500
